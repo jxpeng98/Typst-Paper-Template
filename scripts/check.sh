@@ -113,6 +113,9 @@ OPTIONS_VARIANTS=(
   "options-onehalf|line-spacing=onehalf"
   "options-double|line-spacing=double"
   "options-letter|paper=us-letter"
+  "options-draft|draft-note=true"
+  "options-inline-draft|maketitle=false draft-note=true"
+  "options-richmeta|rich-meta=true"
 )
 
 PASS_COUNT=0

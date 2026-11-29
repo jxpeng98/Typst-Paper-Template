@@ -17,6 +17,7 @@
         department: "School of Industrial Economics",
         affiliation: "Crestview Institute",
         email: "tariq.mansour@example.edu",
+        note: "Research fellow, fictional Meridian Corridor Project.",
       ),
       (
         name: "Hannah Lindholm",
@@ -35,11 +36,15 @@
       weekly throughput. Under baseline arrival volatility, reserving a quarter
       of peak terminal slots for contracted off-peak windows cuts median dwell
       time by nearly one third while holding total operating cost virtually
-      unchanged. Sensitivity checks across alternative demand elasticities and
-      weather disruption profiles show that gains concentrate at transfer hubs
-      where fixed inspection capacity creates steep delay externalities. The
-      results illustrate how simple, transparent scheduling rules can substitute
-      for costly physical expansion during intermediate planning horizons.
+      unchanged. Sensitivity checks across alternative demand elasticities,
+      vessel arrival bunching, and seasonal weather disruption profiles show
+      that gains concentrate at transfer hubs where fixed inspection capacity
+      creates steep delay externalities. Decomposing welfare effects across
+      carrier size classes further indicates that smaller operators capture the
+      largest reliability gains because they lack private buffer yards. Taken
+      together, the results illustrate how simple, transparent scheduling rules
+      can substitute for costly physical expansion during intermediate corridor
+      planning horizons.
     ],
     keywords: [freight corridors, slot allocation, network equilibrium, terminal congestion, schedule buffers],
     JEL: [C61, L91, R41],

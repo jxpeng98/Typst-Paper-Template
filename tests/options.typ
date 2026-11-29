@@ -6,6 +6,12 @@
 #let opt-preset = sys.inputs.at("preset", default: "default")
 #let opt-line-spacing = sys.inputs.at("line-spacing", default: "single")
 #let opt-paper = sys.inputs.at("paper", default: "a4")
+#let opt-draft-note = if sys.inputs.at("draft-note", default: "false") == "true" {
+  [Preliminary draft — comments welcome.]
+} else {
+  none
+}
+#let opt-rich-meta = sys.inputs.at("rich-meta", default: "false") == "true"
 
 #let theme-opts = if opt-fontsize != none {
   (body-size: opt-fontsize)
@@ -15,7 +21,11 @@
 
 #show: paper.with(
   meta: (
-    title: [Option Matrix Verification Manuscript],
+    title: if opt-rich-meta {
+      [Option #emph[Matrix] Verification Manuscript]
+    } else {
+      [Option Matrix Verification Manuscript]
+    },
     subtitle: [Exercising maketitle, fontsize, and preset configurations],
     authors: (
       (
@@ -32,13 +42,18 @@
       ),
     ),
     date: "November 2026",
+    draft-note: opt-draft-note,
     abstract: [
       This fictional document tests runtime option variants supplied through
       `sys.inputs`. It varies title placement, body font size, and vertical
       rhythm presets while holding manuscript content fixed so visual diffs
       isolate configuration effects cleanly.
     ],
-    keywords: [layout options, typography, presets, regression testing],
+    keywords: if opt-rich-meta {
+      [#emph[layout] options, $alpha$-rhythm, *typography*, "quoted term"]
+    } else {
+      [layout options, typography, presets, regression testing]
+    },
     JEL: [C80],
     bibliography: bibliography("refs.bib"),
   ),

@@ -21,6 +21,50 @@
   math-font: default-math-font,
 )
 
+#let _space-func = [ ].func()
+
+// Extract plain text from arbitrary content for PDF metadata without failing on rich elements.
+#let _plain-text(it) = {
+  if it == none {
+    ""
+  } else if type(it) == str {
+    it
+  } else if type(it) == content {
+    let f = it.func()
+    if f == text {
+      it.text
+    } else if f == _space-func or f == linebreak {
+      " "
+    } else if f == smartquote {
+      if it.double { "\"" } else { "'" }
+    } else if f == footnote {
+      ""
+    } else if it.has("text") and type(it.text) == str {
+      it.text
+    } else if it.has("body") {
+      _plain-text(it.body)
+    } else if it.has("children") {
+      it.children.map(_plain-text).join("")
+    } else {
+      ""
+    }
+  } else {
+    ""
+  }
+}
+
+#let _clean-text(it) = _plain-text(it).split().join(" ")
+
+#let _extract-keywords(kw) = {
+  if kw == none {
+    ()
+  } else if type(kw) == array {
+    kw.map(_clean-text).filter(s => s != "")
+  } else {
+    _clean-text(kw).split(",").map(s => s.trim()).filter(s => s != "")
+  }
+}
+
 // Typst's par.leading is the gap between cap-height (~0.66em) and baseline,
 // so 0.64em / 0.84em / 1.34em target ~1.3B / 1.5B / 2.0B baseline distance.
 #let _line-spacing-leading(mode, single-leading) = if mode == "double" {
@@ -35,13 +79,20 @@
   let B = body-size
   if preset == "compact" {
     (
-      cover-spacing: 12pt,
-      cover-author-row-gap: 12pt,
-      cover-line-leading: 0.5em,
-      cover-paragraph-spacing: 0.44em,
-      frontmatter-gap: 6pt,
-      frontmatter-heading-gap: 0.5em,
-      inline-author-row-gap: 8pt,
+      cover-subtitle-gap: 0.48 * B,
+      cover-spacing: 1.6 * B,
+      cover-meta-gap: 1.28 * B,
+      cover-abstract-gap: 1.92 * B,
+      cover-author-row-gap: 0.96 * B,
+      cover-line-leading: 0.56em,
+      cover-paragraph-spacing: 0.56em,
+      frontmatter-gap: 0.55 * B,
+      frontmatter-heading-gap: 0.45 * B,
+      inline-subtitle-gap: 0.36 * B,
+      inline-author-gap: 0.96 * B,
+      inline-meta-gap: 0.8 * B,
+      inline-abstract-gap: 1.12 * B,
+      inline-author-row-gap: 0.72 * B,
       body-line-leading: 0.56em,
       body-start-gap: 4pt,
       heading-1-before: 1.6 * B,
@@ -50,17 +101,23 @@
       heading-2-after: 0.56 * B,
       heading-3-before: 1.04 * B,
       heading-3-after: 0.48 * B,
-      cover-meta-gap: 10pt,
     )
   } else if preset == "relaxed" or preset == "spacious" {
     (
-      cover-spacing: 24pt,
-      cover-author-row-gap: 18pt,
-      cover-line-leading: 0.72em,
-      cover-paragraph-spacing: 0.68em,
-      frontmatter-gap: 12pt,
-      frontmatter-heading-gap: 0.7em,
-      inline-author-row-gap: 14pt,
+      cover-subtitle-gap: 0.72 * B,
+      cover-spacing: 2.4 * B,
+      cover-meta-gap: 1.92 * B,
+      cover-abstract-gap: 2.88 * B,
+      cover-author-row-gap: 1.44 * B,
+      cover-line-leading: 0.74em,
+      cover-paragraph-spacing: 0.74em,
+      frontmatter-gap: 0.85 * B,
+      frontmatter-heading-gap: 0.65 * B,
+      inline-subtitle-gap: 0.54 * B,
+      inline-author-gap: 1.44 * B,
+      inline-meta-gap: 1.2 * B,
+      inline-abstract-gap: 1.68 * B,
+      inline-author-row-gap: 1.08 * B,
       body-line-leading: 0.74em,
       body-start-gap: 8pt,
       heading-1-before: 2.4 * B,
@@ -69,17 +126,23 @@
       heading-2-after: 0.84 * B,
       heading-3-before: 1.56 * B,
       heading-3-after: 0.72 * B,
-      cover-meta-gap: 16pt,
     )
   } else {
     (
-      cover-spacing: 18pt,
-      cover-author-row-gap: 14pt,
-      cover-line-leading: 0.6em,
-      cover-paragraph-spacing: 0.54em,
-      frontmatter-gap: 8pt,
-      frontmatter-heading-gap: 0.55em,
-      inline-author-row-gap: 10pt,
+      cover-subtitle-gap: 0.6 * B,
+      cover-spacing: 2.0 * B,
+      cover-meta-gap: 1.6 * B,
+      cover-abstract-gap: 2.4 * B,
+      cover-author-row-gap: 1.2 * B,
+      cover-line-leading: 0.64em,
+      cover-paragraph-spacing: 0.64em,
+      frontmatter-gap: 0.7 * B,
+      frontmatter-heading-gap: 0.55 * B,
+      inline-subtitle-gap: 0.45 * B,
+      inline-author-gap: 1.2 * B,
+      inline-meta-gap: 1.0 * B,
+      inline-abstract-gap: 1.4 * B,
+      inline-author-row-gap: 0.9 * B,
       body-line-leading: 0.64em,
       body-start-gap: 6pt,
       heading-1-before: 2.0 * B,
@@ -88,7 +151,6 @@
       heading-2-after: 0.7 * B,
       heading-3-before: 1.3 * B,
       heading-3-after: 0.6 * B,
-      cover-meta-gap: 12pt,
     )
   }
 }
@@ -107,38 +169,38 @@
 
 #let author-block(
   author,
-  name-size: 14pt,
+  body-size: 12pt,
+  name-size: 12.6pt,
   heading-font: default-paper-font,
   heading-colour: rgb("#111111"),
   text-colour: rgb("#111111"),
   muted-colour: rgb("#444444"),
 ) = box(width: auto)[
-  #text(name-size, font: heading-font, fill: heading-colour, [
-    #strong(author.name)
-    #if "note" in author { footnote(author.note) }
-  ])
+  #set par(leading: 0.55em, spacing: 0.35em)
+  #text(name-size, font: heading-font, fill: heading-colour)[#strong(author.name)#if "note" in author { footnote(author.note) }]
   #if "department" in author [
-    \ #text(fill: text-colour, style: "italic")[#author.department]
+    \ #text(0.95 * body-size, fill: text-colour, style: "italic")[#author.department]
   ]
   #if "affiliation" in author [
-    \ #text(fill: text-colour, style: "italic")[#author.affiliation]
+    \ #text(0.95 * body-size, fill: text-colour, style: "italic")[#author.affiliation]
   ]
   #if "email" in author [
-    \ #text(fill: muted-colour)[#link("mailto:" + author.email)]
+    \ #link("mailto:" + author.email, text(0.9 * body-size, fill: muted-colour)[#author.email])
   ]
 ]
 
 #let render-author-grid(
   authors,
+  body-size: 12pt,
   columns: none,
   alignment: center,
-  name-size: 14pt,
+  name-size: 12.6pt,
   heading-font: default-paper-font,
   heading-colour: rgb("#111111"),
   text-colour: rgb("#111111"),
   muted-colour: rgb("#444444"),
   gutter: 24pt,
-  row-gap: 16pt,
+  row-gap: 14.4pt,
 ) = {
   if authors.len() == 0 {
     none
@@ -156,6 +218,7 @@
           gutter: gutter,
           ..slice.map(author => align(alignment, author-block(
             author,
+            body-size: body-size,
             name-size: name-size,
             heading-font: heading-font,
             heading-colour: heading-colour,
@@ -175,35 +238,35 @@
   abstract,
   keywords,
   JEL,
-  text-width: 80%,
-  section-gap: 10pt,
-  leading: 0.62em,
-  paragraph-spacing: 0.55em,
-  heading-gap: 0.62em,
+  body-size: 12pt,
+  text-width: 86%,
+  section-gap: 8.4pt,
+  leading: 0.64em,
+  paragraph-spacing: 0.64em,
+  heading-gap: 6.6pt,
   heading-font: default-paper-font,
   text-colour: rgb("#111111"),
 ) = {
   if abstract == none and keywords == none and JEL == none {
     none
   } else {
-    box(width: text-width)[
+    align(center, block(width: text-width)[
       #set par(
         leading: leading,
         spacing: paragraph-spacing,
         first-line-indent: 0em,
         justify: true,
       )
-      #set text(fill: text-colour)
+      #set text(size: 0.95 * body-size, fill: text-colour)
       #set align(left)
       #if abstract != none {
-        block(width: 100%, sticky: true)[
+        block(width: 100%, sticky: true, below: heading-gap)[
           #align(center, text(
-            11pt,
+            body-size,
             font: heading-font,
             fill: text-colour,
             weight: "bold",
           )[Abstract])
-          #v(heading-gap)
         ]
         par(justify: true)[#abstract]
       }
@@ -212,18 +275,18 @@
       }
       #if keywords != none {
         par(justify: true)[
-          #text(font: heading-font, fill: text-colour, style: "italic", weight: "bold")[Keywords:] #keywords
+          #text(font: heading-font, fill: text-colour, style: "italic")[Keywords:] #keywords
         ]
       }
       #if keywords != none and JEL != none {
-        v(section-gap, weak: true)
+        v(0.5 * section-gap, weak: true)
       }
       #if JEL != none {
         par(justify: true)[
-          #text(font: heading-font, fill: text-colour, style: "italic", weight: "bold")[JEL Classification:] #JEL
+          #text(font: heading-font, fill: text-colour, style: "italic")[JEL Classification:] #JEL
         ]
       }
-    ]
+    ])
   }
 }
 
@@ -249,13 +312,15 @@
   let preset = _option-any(layout, ("density", "preset"), "default")
   let font = _option-any(theme, ("font", "body-font"), flat.font)
   let fontsize = _option-any(theme, ("fontsize", "font-size", "body-size"), flat.fontsize)
-  let rhythm = paper-rhythm(preset, body-size: fontsize)
+  let B = fontsize
+  let rhythm = paper-rhythm(preset, body-size: B)
   let line-spacing = _option(layout, "line-spacing", "single")
   let single-leading = rhythm.body-line-leading
   let explicit-leading = _option(layout, "body-line-leading", flat.body-line-leading)
   let body-line-leading = _fallback(explicit-leading, _line-spacing-leading(line-spacing, single-leading))
   let explicit-par-spacing = _option(layout, "body-paragraph-spacing", flat.body-paragraph-spacing)
   let body-paragraph-spacing = _fallback(explicit-par-spacing, body-line-leading)
+  let explicit-cover-spacing = _option(layout, "cover-spacing", flat.cover-spacing)
 
   (
     font: font,
@@ -266,7 +331,7 @@
     muted: _option(theme, "muted", default-paper-style.muted),
     accent: _option(theme, "accent", default-paper-style.accent),
     rule: _option(theme, "rule", default-paper-style.rule),
-    fontsize: fontsize,
+    fontsize: B,
     paper: _option(layout, "paper", "a4"),
     margin: _option(layout, "margin", (left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm)),
     title: _option(meta, "title", flat.title),
@@ -274,6 +339,7 @@
     maketitle: _option(layout, "maketitle", flat.maketitle),
     authors: _option(meta, "authors", flat.authors),
     date: _option(meta, "date", flat.date),
+    draft-note: _option(meta, "draft-note", none),
     abstract: _option(meta, "abstract", flat.abstract),
     keywords: _option(meta, "keywords", flat.keywords),
     JEL: _option-any(meta, ("JEL", "jel"), flat.JEL),
@@ -281,22 +347,28 @@
     bibliography: _option(meta, "bibliography", flat.bibliography),
     author-columns: _option(layout, "author-columns", flat.author-columns),
     author-alignment: _option(layout, "author-alignment", flat.author-alignment),
-    cover-title-size: _option(theme, "title-size", _option(layout, "cover-title-size", flat.cover-title-size)),
-    cover-subtitle-size: _option(theme, "subtitle-size", _option(layout, "cover-subtitle-size", flat.cover-subtitle-size)),
-    cover-author-name-size: _option(theme, "author-size", _option(layout, "cover-author-name-size", flat.cover-author-name-size)),
-    cover-spacing: _option(layout, "cover-spacing", _fallback(flat.cover-spacing, rhythm.cover-spacing)),
-    cover-author-gutter: _option(layout, "cover-author-gutter", flat.cover-author-gutter),
+    cover-title-size: _fallback(_option(theme, "title-size", _option(layout, "cover-title-size", flat.cover-title-size)), 1.6 * B),
+    cover-subtitle-size: _fallback(_option(theme, "subtitle-size", _option(layout, "cover-subtitle-size", flat.cover-subtitle-size)), 1.15 * B),
+    cover-author-name-size: _fallback(_option(theme, "author-size", _option(layout, "cover-author-name-size", flat.cover-author-name-size)), 1.05 * B),
+    cover-subtitle-gap: _option(layout, "cover-subtitle-gap", rhythm.cover-subtitle-gap),
+    cover-spacing: _fallback(explicit-cover-spacing, rhythm.cover-spacing),
+    cover-abstract-gap: _option(layout, "cover-abstract-gap", _fallback(explicit-cover-spacing, rhythm.cover-abstract-gap)),
+    cover-author-gutter: _fallback(_option(layout, "cover-author-gutter", flat.cover-author-gutter), 2.0 * B),
     cover-author-row-gap: _option(layout, "cover-author-row-gap", _fallback(flat.cover-author-row-gap, rhythm.cover-author-row-gap)),
     cover-text-width: _option(layout, "cover-text-width", flat.cover-text-width),
     cover-line-leading: _option(layout, "cover-line-leading", _fallback(flat.cover-line-leading, rhythm.cover-line-leading)),
     cover-paragraph-spacing: _option(layout, "cover-paragraph-spacing", _fallback(flat.cover-paragraph-spacing, rhythm.cover-paragraph-spacing)),
     frontmatter-gap: _option(layout, "frontmatter-gap", _fallback(flat.frontmatter-gap, rhythm.frontmatter-gap)),
     frontmatter-heading-gap: _option(layout, "frontmatter-heading-gap", rhythm.frontmatter-heading-gap),
-    inline-title-size: _option(layout, "inline-title-size", flat.inline-title-size),
-    inline-subtitle-size: _option(layout, "inline-subtitle-size", flat.inline-subtitle-size),
-    inline-author-name-size: _option(layout, "inline-author-name-size", flat.inline-author-name-size),
-    inline-author-gutter: _option(layout, "inline-author-gutter", flat.inline-author-gutter),
+    inline-title-size: _fallback(_option(layout, "inline-title-size", flat.inline-title-size), 1.45 * B),
+    inline-subtitle-size: _fallback(_option(layout, "inline-subtitle-size", flat.inline-subtitle-size), 1.15 * B),
+    inline-author-name-size: _fallback(_option(layout, "inline-author-name-size", flat.inline-author-name-size), 1.05 * B),
+    inline-author-gutter: _fallback(_option(layout, "inline-author-gutter", flat.inline-author-gutter), 1.6 * B),
     inline-author-row-gap: _option(layout, "inline-author-row-gap", _fallback(flat.inline-author-row-gap, rhythm.inline-author-row-gap)),
+    inline-subtitle-gap: _option(layout, "inline-subtitle-gap", rhythm.inline-subtitle-gap),
+    inline-author-gap: _option(layout, "inline-author-gap", rhythm.inline-author-gap),
+    inline-meta-gap: _option(layout, "inline-meta-gap", rhythm.inline-meta-gap),
+    inline-abstract-gap: _option(layout, "inline-abstract-gap", rhythm.inline-abstract-gap),
     line-spacing: line-spacing,
     single-leading: single-leading,
     body-line-leading: body-line-leading,
@@ -316,13 +388,17 @@
 }
 
 #let render-title-block(cfg, mode: "cover") = {
-  let title-size = if mode == "cover" { cfg.cover-title-size } else { cfg.inline-title-size }
-  let subtitle-size = if mode == "cover" { cfg.cover-subtitle-size } else { cfg.inline-subtitle-size }
-  let author-name-size = if mode == "cover" { cfg.cover-author-name-size } else { cfg.inline-author-name-size }
-  let author-gutter = if mode == "cover" { cfg.cover-author-gutter } else { cfg.inline-author-gutter }
-  let author-row-gap = if mode == "cover" { cfg.cover-author-row-gap } else { cfg.inline-author-row-gap }
-  let subtitle-gap = if mode == "cover" { cfg.cover-spacing } else { 6pt }
-  let title-align = center
+  let B = cfg.fontsize
+  let is-cover = mode == "cover"
+  let title-size = if is-cover { cfg.cover-title-size } else { cfg.inline-title-size }
+  let subtitle-size = if is-cover { cfg.cover-subtitle-size } else { cfg.inline-subtitle-size }
+  let author-name-size = if is-cover { cfg.cover-author-name-size } else { cfg.inline-author-name-size }
+  let author-gutter = if is-cover { cfg.cover-author-gutter } else { cfg.inline-author-gutter }
+  let author-row-gap = if is-cover { cfg.cover-author-row-gap } else { cfg.inline-author-row-gap }
+  let subtitle-gap = if is-cover { cfg.cover-subtitle-gap } else { cfg.inline-subtitle-gap }
+  let author-gap = if is-cover { cfg.cover-spacing } else { cfg.inline-author-gap }
+  let meta-gap = if is-cover { cfg.cover-meta-gap } else { cfg.inline-meta-gap }
+  let abstract-gap = if is-cover { cfg.cover-abstract-gap } else { cfg.inline-abstract-gap }
 
   set footnote(numbering: "*")
   set par(
@@ -332,40 +408,40 @@
     justify: false,
   )
 
-  if mode == "cover" {
-    set align(center)
-  } else {
-    set align(left)
-  }
-
   if cfg.title != none {
-    text(
-      title-size,
-      font: cfg.heading-font,
-      fill: cfg.heading,
-      weight: "bold",
-      align(title-align, [
-      #cfg.title
-      #if cfg.acknowledgments != none { footnote(cfg.acknowledgments) }
-    ]))
+    align(center, block(width: 85%)[
+      #set par(leading: 0.45em, linebreaks: "optimized", justify: false)
+      #set text(
+        size: title-size,
+        font: cfg.heading-font,
+        fill: cfg.heading,
+        weight: "bold",
+        hyphenate: false,
+      )
+      #cfg.title#if cfg.acknowledgments != none { footnote(cfg.acknowledgments) }
+    ])
   }
 
   if cfg.subtitle != none {
     v(subtitle-gap, weak: true)
-    text(
-      subtitle-size,
-      font: cfg.heading-font,
-      fill: cfg.text,
-      weight: "regular",
-      align(title-align, cfg.subtitle),
-    )
+    align(center, block(width: 85%)[
+      #set par(leading: 0.55em, linebreaks: "optimized", justify: false)
+      #set text(
+        size: subtitle-size,
+        font: cfg.heading-font,
+        fill: cfg.text,
+        weight: "regular",
+        hyphenate: false,
+      )
+      #cfg.subtitle
+    ])
   }
 
   if cfg.authors.len() > 0 {
-    v(cfg.cover-spacing, weak: true)
-    set align(center)
+    v(author-gap, weak: true)
     render-author-grid(
       cfg.authors,
+      body-size: B,
       columns: cfg.author-columns,
       alignment: cfg.author-alignment,
       name-size: author-name-size,
@@ -376,25 +452,36 @@
       gutter: author-gutter,
       row-gap: author-row-gap,
     )
-    if mode != "cover" {
-      set align(left)
-    }
   }
 
-  if cfg.date != none {
-    v(cfg.cover-meta-gap, weak: true)
-    align(center, text(
-      11pt,
-      font: cfg.heading-font,
-      fill: cfg.muted,
-      weight: "regular",
-    )[This Version: #cfg.date])
+  if cfg.date != none or cfg.draft-note != none {
+    v(meta-gap, weak: true)
+    if cfg.date != none {
+      align(center, text(
+        0.95 * B,
+        font: cfg.heading-font,
+        fill: cfg.muted,
+        weight: "regular",
+      )[This version: #cfg.date])
+    }
+    if cfg.draft-note != none {
+      if cfg.date != none {
+        v(0.35 * B, weak: true)
+      }
+      align(center, text(
+        0.9 * B,
+        font: cfg.heading-font,
+        fill: cfg.muted,
+        style: "italic",
+      )[#cfg.draft-note])
+    }
   }
 
   let frontmatter = render-frontmatter(
     cfg.abstract,
     cfg.keywords,
     cfg.JEL,
+    body-size: B,
     text-width: cfg.cover-text-width,
     section-gap: cfg.frontmatter-gap,
     leading: cfg.cover-line-leading,
@@ -404,11 +491,9 @@
     text-colour: cfg.text,
   )
   if frontmatter != none {
-    v(cfg.cover-spacing, weak: true)
+    v(abstract-gap, weak: true)
     frontmatter
   }
-
-  set align(left)
 }
 
 #let paper(
@@ -426,20 +511,20 @@
   bibliography: none,
   author-columns: none,
   author-alignment: center,
-  cover-title-size: 20pt,
-  cover-subtitle-size: 13pt,
-  cover-author-name-size: 14pt,
+  cover-title-size: none,
+  cover-subtitle-size: none,
+  cover-author-name-size: none,
   cover-spacing: none,
-  cover-author-gutter: 24pt,
+  cover-author-gutter: none,
   cover-author-row-gap: none,
   cover-text-width: 86%,
   cover-line-leading: none,
   cover-paragraph-spacing: none,
   frontmatter-gap: none,
-  inline-title-size: 18pt,
-  inline-subtitle-size: 12pt,
-  inline-author-name-size: 12pt,
-  inline-author-gutter: 18pt,
+  inline-title-size: none,
+  inline-subtitle-size: none,
+  inline-author-name-size: none,
+  inline-author-gutter: none,
   inline-author-row-gap: none,
   body-line-leading: none,
   body-paragraph-spacing: none,
@@ -509,11 +594,21 @@
     paper: cfg.paper,
     margin: cfg.margin,
     numbering: "1",
+    footer: context {
+      let num = page.numbering
+      if num != none {
+        align(center, text(size: 0.9 * B, fill: cfg.text, counter(page).display(num)))
+      }
+    },
   )
 
+  let doc-title = _clean-text(cfg.title)
+  let doc-authors = cfg.authors.map(author => _clean-text(author.name)).filter(s => s != "")
+  let doc-keywords = _extract-keywords(cfg.keywords)
   set document(
-    title: cfg.title,
-    author: cfg.authors.map(author => author.name),
+    title: if doc-title != "" { doc-title } else { none },
+    author: doc-authors,
+    keywords: doc-keywords,
   )
 
   set footnote.entry(
@@ -530,7 +625,22 @@
   show footnote.entry: set align(left)
 
   if cfg.maketitle == true {
-    page(numbering: none)[#render-title-block(cfg, mode: "cover")]
+    page(numbering: none)[
+      #let cover-body = render-title-block(cfg, mode: "cover")
+      #let fn-count = (if cfg.acknowledgments != none { 1 } else { 0 }) + cfg.authors.filter(a => "note" in a).len()
+      #let fn-reserve = if fn-count > 0 { (1.8 + 1.4 * fn-count) * B } else { 0pt }
+      // std.layout avoids shadowing by the `layout` parameter; top padding starts
+      // the title ~1/5 down the text area and collapses to 0 before overflow.
+      #std.layout(size => {
+        let content-h = measure(width: size.width, cover-body).height
+        let spare = calc.max(0pt, size.height - fn-reserve - content-h)
+        let top-pad = calc.min(0.2 * size.height, spare)
+        if top-pad > 0pt {
+          v(top-pad)
+        }
+        cover-body
+      })
+    ]
     counter(page).update(1)
   } else {
     render-title-block(cfg, mode: "inline")
