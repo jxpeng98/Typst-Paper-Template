@@ -9,6 +9,7 @@
 ///////////////////////////////
 
 #let default-paper-font = ("Times New Roman", "Libertinus Serif")
+#let default-math-font = ("STIX Two Math", "New Computer Modern Math")
 
 #let default-paper-style = (
   text: rgb("#111111"),
@@ -17,72 +18,79 @@
   accent: rgb("#111111"),
   rule: rgb("#8a8a8a"),
   heading-font: default-paper-font,
+  math-font: default-math-font,
 )
 
-// Rhythm presets provide a coherent title-page and manuscript rhythm. A
-// document can select one preset, then override only the exceptional token.
-// Names match modernpro-cv and modernpro-coverletter so the whole suite takes
-// the same `preset:` vocabulary; the older density names still resolve.
-#let paper-rhythm(preset) = if preset == "compact" {
-  (
-    cover-spacing: 12pt,
-    cover-author-row-gap: 12pt,
-    cover-line-leading: 0.5em,
-    cover-paragraph-spacing: 0.44em,
-    frontmatter-gap: 6pt,
-    frontmatter-heading-gap: 0.5em,
-    inline-author-row-gap: 8pt,
-    body-line-leading: 0.52em,
-    body-paragraph-spacing: 0.44em,
-    body-start-gap: 4pt,
-    heading-1-before: 0.8em,
-    heading-1-after: 0.3em,
-    heading-2-before: 0.68em,
-    heading-2-after: 0.28em,
-    heading-3-before: 0.56em,
-    heading-3-after: 0.24em,
-    cover-meta-gap: 10pt,
-  )
-} else if preset == "relaxed" or preset == "spacious" {
-  (
-    cover-spacing: 24pt,
-    cover-author-row-gap: 18pt,
-    cover-line-leading: 0.72em,
-    cover-paragraph-spacing: 0.68em,
-    frontmatter-gap: 12pt,
-    frontmatter-heading-gap: 0.7em,
-    inline-author-row-gap: 14pt,
-    body-line-leading: 0.72em,
-    body-paragraph-spacing: 0.72em,
-    body-start-gap: 8pt,
-    heading-1-before: 1.3em,
-    heading-1-after: 0.56em,
-    heading-2-before: 1.04em,
-    heading-2-after: 0.46em,
-    heading-3-before: 0.86em,
-    heading-3-after: 0.38em,
-    cover-meta-gap: 16pt,
-  )
+// Typst's par.leading is the gap between cap-height (~0.66em) and baseline,
+// so 0.64em / 0.84em / 1.34em target ~1.3B / 1.5B / 2.0B baseline distance.
+#let _line-spacing-leading(mode, single-leading) = if mode == "double" {
+  1.34em
+} else if mode == "onehalf" {
+  0.84em
 } else {
-  (
-    cover-spacing: 18pt,
-    cover-author-row-gap: 14pt,
-    cover-line-leading: 0.6em,
-    cover-paragraph-spacing: 0.54em,
-    frontmatter-gap: 8pt,
-    frontmatter-heading-gap: 0.55em,
-    inline-author-row-gap: 10pt,
-    body-line-leading: 0.62em,
-    body-paragraph-spacing: 0.55em,
-    body-start-gap: 6pt,
-    heading-1-before: 1.08em,
-    heading-1-after: 0.42em,
-    heading-2-before: 0.8em,
-    heading-2-after: 0.32em,
-    heading-3-before: 0.66em,
-    heading-3-after: 0.28em,
-    cover-meta-gap: 12pt,
-  )
+  single-leading
+}
+
+#let paper-rhythm(preset, body-size: 12pt) = {
+  let B = body-size
+  if preset == "compact" {
+    (
+      cover-spacing: 12pt,
+      cover-author-row-gap: 12pt,
+      cover-line-leading: 0.5em,
+      cover-paragraph-spacing: 0.44em,
+      frontmatter-gap: 6pt,
+      frontmatter-heading-gap: 0.5em,
+      inline-author-row-gap: 8pt,
+      body-line-leading: 0.56em,
+      body-start-gap: 4pt,
+      heading-1-before: 1.6 * B,
+      heading-1-after: 0.72 * B,
+      heading-2-before: 1.28 * B,
+      heading-2-after: 0.56 * B,
+      heading-3-before: 1.04 * B,
+      heading-3-after: 0.48 * B,
+      cover-meta-gap: 10pt,
+    )
+  } else if preset == "relaxed" or preset == "spacious" {
+    (
+      cover-spacing: 24pt,
+      cover-author-row-gap: 18pt,
+      cover-line-leading: 0.72em,
+      cover-paragraph-spacing: 0.68em,
+      frontmatter-gap: 12pt,
+      frontmatter-heading-gap: 0.7em,
+      inline-author-row-gap: 14pt,
+      body-line-leading: 0.74em,
+      body-start-gap: 8pt,
+      heading-1-before: 2.4 * B,
+      heading-1-after: 1.08 * B,
+      heading-2-before: 1.92 * B,
+      heading-2-after: 0.84 * B,
+      heading-3-before: 1.56 * B,
+      heading-3-after: 0.72 * B,
+      cover-meta-gap: 16pt,
+    )
+  } else {
+    (
+      cover-spacing: 18pt,
+      cover-author-row-gap: 14pt,
+      cover-line-leading: 0.6em,
+      cover-paragraph-spacing: 0.54em,
+      frontmatter-gap: 8pt,
+      frontmatter-heading-gap: 0.55em,
+      inline-author-row-gap: 10pt,
+      body-line-leading: 0.64em,
+      body-start-gap: 6pt,
+      heading-1-before: 2.0 * B,
+      heading-1-after: 0.9 * B,
+      heading-2-before: 1.6 * B,
+      heading-2-after: 0.7 * B,
+      heading-3-before: 1.3 * B,
+      heading-3-after: 0.6 * B,
+      cover-meta-gap: 12pt,
+    )
+  }
 }
 
 #let author-column-count(count, override) = if override != none {
@@ -235,96 +243,66 @@
   value
 }
 
-#let resolve-paper-config(
-  font,
-  fontsize,
-  title,
-  subtitle,
-  maketitle,
-  authors,
-  date,
-  abstract,
-  keywords,
-  JEL,
-  acknowledgments,
-  bibliography,
-  author-columns,
-  author-alignment,
-  cover-title-size,
-  cover-subtitle-size,
-  cover-author-name-size,
-  cover-spacing,
-  cover-author-gutter,
-  cover-author-row-gap,
-  cover-text-width,
-  cover-line-leading,
-  cover-paragraph-spacing,
-  frontmatter-gap,
-  inline-title-size,
-  inline-subtitle-size,
-  inline-author-name-size,
-  inline-author-gutter,
-  inline-author-row-gap,
-  body-line-leading,
-  body-paragraph-spacing,
-  body-text-spacing,
-  meta: none,
-  theme: none,
-  layout: none,
-) = {
+#let _fallback(value, default) = if value != none { value } else { default }
+
+#let resolve-paper-config(flat, meta: none, theme: none, layout: none) = {
   let preset = _option-any(layout, ("density", "preset"), "default")
-  let rhythm = paper-rhythm(preset)
-  let resolved-cover-spacing = if cover-spacing != none { cover-spacing } else { rhythm.cover-spacing }
-  let resolved-cover-author-row-gap = if cover-author-row-gap != none { cover-author-row-gap } else { rhythm.cover-author-row-gap }
-  let resolved-cover-line-leading = if cover-line-leading != none { cover-line-leading } else { rhythm.cover-line-leading }
-  let resolved-cover-paragraph-spacing = if cover-paragraph-spacing != none { cover-paragraph-spacing } else { rhythm.cover-paragraph-spacing }
-  let resolved-frontmatter-gap = if frontmatter-gap != none { frontmatter-gap } else { rhythm.frontmatter-gap }
-  let resolved-inline-author-row-gap = if inline-author-row-gap != none { inline-author-row-gap } else { rhythm.inline-author-row-gap }
-  let resolved-body-line-leading = if body-line-leading != none { body-line-leading } else { rhythm.body-line-leading }
-  let resolved-body-paragraph-spacing = if body-paragraph-spacing != none { body-paragraph-spacing } else { rhythm.body-paragraph-spacing }
+  let font = _option-any(theme, ("font", "body-font"), flat.font)
+  let fontsize = _option-any(theme, ("fontsize", "font-size", "body-size"), flat.fontsize)
+  let rhythm = paper-rhythm(preset, body-size: fontsize)
+  let line-spacing = _option(layout, "line-spacing", "single")
+  let single-leading = rhythm.body-line-leading
+  let explicit-leading = _option(layout, "body-line-leading", flat.body-line-leading)
+  let body-line-leading = _fallback(explicit-leading, _line-spacing-leading(line-spacing, single-leading))
+  let explicit-par-spacing = _option(layout, "body-paragraph-spacing", flat.body-paragraph-spacing)
+  let body-paragraph-spacing = _fallback(explicit-par-spacing, body-line-leading)
 
   (
-    font: _option-any(theme, ("font", "body-font"), font),
-    heading-font: _option-any(theme, ("display-font", "heading-font"), default-paper-style.heading-font),
+    font: font,
+    heading-font: _option-any(theme, ("display-font", "heading-font"), font),
+    math-font: _option(theme, "math-font", default-paper-style.math-font),
     text: _option(theme, "text", default-paper-style.text),
     heading: _option(theme, "heading", default-paper-style.heading),
     muted: _option(theme, "muted", default-paper-style.muted),
     accent: _option(theme, "accent", default-paper-style.accent),
     rule: _option(theme, "rule", default-paper-style.rule),
-    fontsize: _option-any(theme, ("fontsize", "font-size", "body-size"), fontsize),
+    fontsize: fontsize,
+    paper: _option(layout, "paper", "a4"),
     margin: _option(layout, "margin", (left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm)),
-    title: _option(meta, "title", title),
-    subtitle: _option(meta, "subtitle", subtitle),
-    maketitle: _option(layout, "maketitle", maketitle),
-    authors: _option(meta, "authors", authors),
-    date: _option(meta, "date", date),
-    abstract: _option(meta, "abstract", abstract),
-    keywords: _option(meta, "keywords", keywords),
-    JEL: _option-any(meta, ("JEL", "jel"), JEL),
-    acknowledgments: _option-any(meta, ("acknowledgments", "acknowledgements"), acknowledgments),
-    bibliography: _option(meta, "bibliography", bibliography),
-    author-columns: _option(layout, "author-columns", author-columns),
-    author-alignment: _option(layout, "author-alignment", author-alignment),
-    cover-title-size: _option(theme, "title-size", _option(layout, "cover-title-size", cover-title-size)),
-    cover-subtitle-size: _option(theme, "subtitle-size", _option(layout, "cover-subtitle-size", cover-subtitle-size)),
-    cover-author-name-size: _option(theme, "author-size", _option(layout, "cover-author-name-size", cover-author-name-size)),
-    cover-spacing: _option(layout, "cover-spacing", resolved-cover-spacing),
-    cover-author-gutter: _option(layout, "cover-author-gutter", cover-author-gutter),
-    cover-author-row-gap: _option(layout, "cover-author-row-gap", resolved-cover-author-row-gap),
-    cover-text-width: _option(layout, "cover-text-width", cover-text-width),
-    cover-line-leading: _option(layout, "cover-line-leading", resolved-cover-line-leading),
-    cover-paragraph-spacing: _option(layout, "cover-paragraph-spacing", resolved-cover-paragraph-spacing),
-    frontmatter-gap: _option(layout, "frontmatter-gap", resolved-frontmatter-gap),
+    title: _option(meta, "title", flat.title),
+    subtitle: _option(meta, "subtitle", flat.subtitle),
+    maketitle: _option(layout, "maketitle", flat.maketitle),
+    authors: _option(meta, "authors", flat.authors),
+    date: _option(meta, "date", flat.date),
+    abstract: _option(meta, "abstract", flat.abstract),
+    keywords: _option(meta, "keywords", flat.keywords),
+    JEL: _option-any(meta, ("JEL", "jel"), flat.JEL),
+    acknowledgments: _option-any(meta, ("acknowledgments", "acknowledgements"), flat.acknowledgments),
+    bibliography: _option(meta, "bibliography", flat.bibliography),
+    author-columns: _option(layout, "author-columns", flat.author-columns),
+    author-alignment: _option(layout, "author-alignment", flat.author-alignment),
+    cover-title-size: _option(theme, "title-size", _option(layout, "cover-title-size", flat.cover-title-size)),
+    cover-subtitle-size: _option(theme, "subtitle-size", _option(layout, "cover-subtitle-size", flat.cover-subtitle-size)),
+    cover-author-name-size: _option(theme, "author-size", _option(layout, "cover-author-name-size", flat.cover-author-name-size)),
+    cover-spacing: _option(layout, "cover-spacing", _fallback(flat.cover-spacing, rhythm.cover-spacing)),
+    cover-author-gutter: _option(layout, "cover-author-gutter", flat.cover-author-gutter),
+    cover-author-row-gap: _option(layout, "cover-author-row-gap", _fallback(flat.cover-author-row-gap, rhythm.cover-author-row-gap)),
+    cover-text-width: _option(layout, "cover-text-width", flat.cover-text-width),
+    cover-line-leading: _option(layout, "cover-line-leading", _fallback(flat.cover-line-leading, rhythm.cover-line-leading)),
+    cover-paragraph-spacing: _option(layout, "cover-paragraph-spacing", _fallback(flat.cover-paragraph-spacing, rhythm.cover-paragraph-spacing)),
+    frontmatter-gap: _option(layout, "frontmatter-gap", _fallback(flat.frontmatter-gap, rhythm.frontmatter-gap)),
     frontmatter-heading-gap: _option(layout, "frontmatter-heading-gap", rhythm.frontmatter-heading-gap),
-    inline-title-size: _option(layout, "inline-title-size", inline-title-size),
-    inline-subtitle-size: _option(layout, "inline-subtitle-size", inline-subtitle-size),
-    inline-author-name-size: _option(layout, "inline-author-name-size", inline-author-name-size),
-    inline-author-gutter: _option(layout, "inline-author-gutter", inline-author-gutter),
-    inline-author-row-gap: _option(layout, "inline-author-row-gap", resolved-inline-author-row-gap),
-    body-line-leading: _option(layout, "body-line-leading", resolved-body-line-leading),
-    body-paragraph-spacing: _option(layout, "body-paragraph-spacing", resolved-body-paragraph-spacing),
-    body-text-spacing: _option(layout, "body-text-spacing", body-text-spacing),
-    body-first-line-indent: _option(layout, "body-first-line-indent", 0em),
+    inline-title-size: _option(layout, "inline-title-size", flat.inline-title-size),
+    inline-subtitle-size: _option(layout, "inline-subtitle-size", flat.inline-subtitle-size),
+    inline-author-name-size: _option(layout, "inline-author-name-size", flat.inline-author-name-size),
+    inline-author-gutter: _option(layout, "inline-author-gutter", flat.inline-author-gutter),
+    inline-author-row-gap: _option(layout, "inline-author-row-gap", _fallback(flat.inline-author-row-gap, rhythm.inline-author-row-gap)),
+    line-spacing: line-spacing,
+    single-leading: single-leading,
+    body-line-leading: body-line-leading,
+    body-paragraph-spacing: body-paragraph-spacing,
+    body-text-spacing: _option(layout, "body-text-spacing", flat.body-text-spacing),
+    body-first-line-indent: _option(layout, "body-first-line-indent", 1.5em),
     body-start-gap: _option(layout, "body-start-gap", rhythm.body-start-gap),
     heading-1-before: _option(layout, "heading-1-before", rhythm.heading-1-before),
     heading-1-after: _option(layout, "heading-1-after", rhythm.heading-1-after),
@@ -435,7 +413,7 @@
 
 #let paper(
   font: default-paper-font,
-  fontsize: 11pt,
+  fontsize: 12pt,
   title: none,
   subtitle: none,
   maketitle: true,
@@ -476,116 +454,146 @@
     layout = if layout == none { (preset: preset) } else { layout + (preset: preset) }
   }
   let cfg = resolve-paper-config(
-    font,
-    fontsize,
-    title,
-    subtitle,
-    maketitle,
-    authors,
-    date,
-    abstract,
-    keywords,
-    JEL,
-    acknowledgments,
-    bibliography,
-    author-columns,
-    author-alignment,
-    cover-title-size,
-    cover-subtitle-size,
-    cover-author-name-size,
-    cover-spacing,
-    cover-author-gutter,
-    cover-author-row-gap,
-    cover-text-width,
-    cover-line-leading,
-    cover-paragraph-spacing,
-    frontmatter-gap,
-    inline-title-size,
-    inline-subtitle-size,
-    inline-author-name-size,
-    inline-author-gutter,
-    inline-author-row-gap,
-    body-line-leading,
-    body-paragraph-spacing,
-    body-text-spacing,
+    (
+      font: font,
+      fontsize: fontsize,
+      title: title,
+      subtitle: subtitle,
+      maketitle: maketitle,
+      authors: authors,
+      date: date,
+      abstract: abstract,
+      keywords: keywords,
+      JEL: JEL,
+      acknowledgments: acknowledgments,
+      bibliography: bibliography,
+      author-columns: author-columns,
+      author-alignment: author-alignment,
+      cover-title-size: cover-title-size,
+      cover-subtitle-size: cover-subtitle-size,
+      cover-author-name-size: cover-author-name-size,
+      cover-spacing: cover-spacing,
+      cover-author-gutter: cover-author-gutter,
+      cover-author-row-gap: cover-author-row-gap,
+      cover-text-width: cover-text-width,
+      cover-line-leading: cover-line-leading,
+      cover-paragraph-spacing: cover-paragraph-spacing,
+      frontmatter-gap: frontmatter-gap,
+      inline-title-size: inline-title-size,
+      inline-subtitle-size: inline-subtitle-size,
+      inline-author-name-size: inline-author-name-size,
+      inline-author-gutter: inline-author-gutter,
+      inline-author-row-gap: inline-author-row-gap,
+      body-line-leading: body-line-leading,
+      body-paragraph-spacing: body-paragraph-spacing,
+      body-text-spacing: body-text-spacing,
+    ),
     meta: meta,
     theme: theme,
     layout: layout,
   )
 
-  set math.equation(numbering: "(1)", supplement: auto)
+  let B = cfg.fontsize
 
   set text(
     font: cfg.font,
-    size: cfg.fontsize,
+    size: B,
     fill: cfg.text,
+    lang: "en",
+    hyphenate: auto,
     spacing: cfg.body-text-spacing,
   )
   show link: set text(fill: cfg.accent)
 
-  set page(margin: cfg.margin, numbering: "1")
+  set page(
+    paper: cfg.paper,
+    margin: cfg.margin,
+    numbering: "1",
+  )
 
   set document(
     title: cfg.title,
     author: cfg.authors.map(author => author.name),
   )
 
-  set footnote.entry(separator: line(length: 100%, stroke: 0.4pt + cfg.rule))
-  set footnote.entry(indent: 0em, gap: 0.6em)
+  set footnote.entry(
+    separator: line(length: 30%, stroke: 0.5pt + cfg.rule),
+    indent: 0em,
+    gap: 0.5em,
+  )
+  show footnote.entry: set text(size: 0.83 * B)
+  show footnote.entry: set par(
+    leading: cfg.single-leading,
+    spacing: cfg.single-leading,
+    first-line-indent: 0em,
+  )
   show footnote.entry: set align(left)
 
   if cfg.maketitle == true {
-    render-title-block(cfg, mode: "cover")
-    pagebreak()
+    page(numbering: none)[#render-title-block(cfg, mode: "cover")]
+    counter(page).update(1)
   } else {
     render-title-block(cfg, mode: "inline")
   }
 
   counter(footnote).update(0)
   set footnote(numbering: "1")
-  set footnote.entry(separator: line(length: 100%, stroke: 0.4pt + cfg.rule))
-  set footnote.entry(indent: 0em, gap: 0.6em)
-
   set align(left)
-
   v(cfg.body-start-gap)
 
-  set heading(numbering: "1.")
-  set math.equation(numbering: "(1)", supplement: auto)
-  show heading.where(level: 1): set text(
-    font: cfg.heading-font,
-    size: 14pt,
-    fill: cfg.heading,
-    weight: "bold",
+  set math.equation(numbering: "(1)")
+  show math.equation: set text(font: cfg.math-font)
+  show math.equation.where(block: true): set block(above: 0.8 * B, below: 0.8 * B)
+  // Typst's default equation ref drops surrounding parentheses and prepends "Equation";
+  // render the equation numbering directly while preserving the link.
+  show ref: it => {
+    let el = it.element
+    if el != none and el.func() == math.equation and el.numbering != none {
+      link(el.location(), numbering(
+        el.numbering,
+        ..counter(math.equation).at(el.location()),
+      ))
+    } else {
+      it
+    }
+  }
+
+  set heading(numbering: "1.1")
+  show heading: set text(font: cfg.heading-font, fill: cfg.heading, hyphenate: false)
+  show heading: set par(leading: cfg.single-leading, justify: false)
+  show heading: set block(sticky: true)
+  show heading.where(level: 1): set text(size: 1.2 * B, weight: "bold")
+  show heading.where(level: 1): set block(above: cfg.heading-1-before, below: cfg.heading-1-after)
+  show heading.where(level: 2): set text(size: 1.05 * B, weight: "bold")
+  show heading.where(level: 2): set block(above: cfg.heading-2-before, below: cfg.heading-2-after)
+  show heading.where(level: 3): set text(size: 1.0 * B, weight: "regular", style: "italic")
+  show heading.where(level: 3): set block(above: cfg.heading-3-before, below: cfg.heading-3-after)
+  // Custom heading layout adds the 0.6em number-to-title gap while inheriting level block spacing.
+  show heading: it => {
+    if it.numbering != none {
+      block(sticky: true)[#counter(heading).display(it.numbering)#h(0.6em)#it.body]
+    } else {
+      block(sticky: true)[#it.body]
+    }
+  }
+
+  show figure.caption: set par(
+    leading: cfg.single-leading,
+    spacing: cfg.single-leading,
+    first-line-indent: 0em,
   )
-  show heading.where(level: 2): set text(
-    font: cfg.heading-font,
-    size: 12pt,
-    fill: cfg.heading,
-    weight: "bold",
+  show table: set par(
+    leading: cfg.single-leading,
+    spacing: cfg.single-leading,
+    first-line-indent: 0em,
   )
-  show heading.where(level: 3): set text(
-    font: cfg.heading-font,
-    size: 11pt,
-    fill: cfg.heading,
-    weight: "bold",
+  // std.bibliography avoids shadowing by the flat `bibliography` parameter.
+  show std.bibliography: set par(
+    leading: cfg.single-leading,
+    spacing: cfg.single-leading,
+    first-line-indent: 0em,
   )
-  show heading.where(level: 1): it => block(
-    above: cfg.heading-1-before,
-    below: cfg.heading-1-after,
-    sticky: true,
-  )[#it]
-  show heading.where(level: 2): it => block(
-    above: cfg.heading-2-before,
-    below: cfg.heading-2-after,
-    sticky: true,
-  )[#it]
-  show heading.where(level: 3): it => block(
-    above: cfg.heading-3-before,
-    below: cfg.heading-3-after,
-    sticky: true,
-  )[#it]
-  set text(spacing: cfg.body-text-spacing)
+
   set par(
     leading: cfg.body-line-leading,
     spacing: cfg.body-paragraph-spacing,
@@ -593,23 +601,10 @@
     justify: true,
   )
 
-  columns(1, doc)
-
-  set par(
-    leading: cfg.body-line-leading,
-    spacing: cfg.body-paragraph-spacing,
-    first-line-indent: cfg.body-first-line-indent,
-    justify: true,
-  )
+  doc
 
   if cfg.bibliography != none {
-    colbreak()
-    show heading: set text(
-      font: cfg.heading-font,
-      size: 14pt,
-      fill: cfg.heading,
-      weight: "bold",
-    )
+    pagebreak(weak: true)
     cfg.bibliography
   }
 }

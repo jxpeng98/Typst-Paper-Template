@@ -109,6 +109,10 @@ OPTIONS_VARIANTS=(
   "options-relaxed|preset=relaxed"
   "options-10pt|fontsize=10pt"
   "options-12pt|fontsize=12pt"
+  "options-single|line-spacing=single"
+  "options-onehalf|line-spacing=onehalf"
+  "options-double|line-spacing=double"
+  "options-letter|paper=us-letter"
 )
 
 PASS_COUNT=0

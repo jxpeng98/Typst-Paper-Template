@@ -4,6 +4,8 @@
 #let opt-fontsize-raw = sys.inputs.at("fontsize", default: none)
 #let opt-fontsize = if opt-fontsize-raw == none { none } else { eval(opt-fontsize-raw) }
 #let opt-preset = sys.inputs.at("preset", default: "default")
+#let opt-line-spacing = sys.inputs.at("line-spacing", default: "single")
+#let opt-paper = sys.inputs.at("paper", default: "a4")
 
 #let theme-opts = if opt-fontsize != none {
   (body-size: opt-fontsize)
@@ -44,6 +46,8 @@
   layout: (
     maketitle: opt-maketitle,
     preset: opt-preset,
+    line-spacing: opt-line-spacing,
+    paper: opt-paper,
   ),
 )
 
@@ -54,6 +58,11 @@ briefs to relaxed referee copies. Evaluating option combinations against a
 fixed fictional text confirms that spacing, typography, and title placement
 behave consistently across settings @okafor2025.
 
+In double-spaced or one-and-a-half-spaced submission drafts, body paragraphs
+expand vertically to leave room for editorial annotations while keeping
+first-line indentation crisp and leaving footnotes, captions, tables, and
+references single-spaced.
+
 == Analytical Specification
 
 Consider a stylized linear response relating service output $y_i$ to capacity
@@ -63,7 +72,8 @@ $ y_i = gamma_0 + gamma_1 z_i + epsilon_i $ <eq-linear>
 
 The slope parameter in @eq-linear summarizes marginal productivity in the
 fictional benchmark.#footnote[All numeric figures and references in this test
-fixture are synthetic.]
+fixture are synthetic, and this footnote intentionally spans two lines so
+single-spaced footnote rendering can be verified in every line-spacing mode.]
 
 = Summary Table
 
@@ -72,10 +82,10 @@ fixture are synthetic.]
     columns: 3,
     align: (left, right, right),
     table.header([*Scenario*], [*Mean Output*], [*Std. Dev.*]),
-    [Baseline], [10.4], [1.2],
-    [Expanded], [12.1], [1.4],
+    [Baseline allocation across central terminals], [10.4], [1.2],
+    [Expanded buffer across regional transfer hubs], [12.1], [1.4],
   ),
-  caption: [Fictional summary statistics across two benchmark scenarios.],
+  caption: [Fictional summary statistics across two benchmark scenarios designed to verify single-spaced captions and table cells in every line-spacing mode.],
 ) <tab-opt>
 
 As shown in @tab-opt and discussed in @chen2023, consistent vertical rhythm
