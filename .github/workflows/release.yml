@@ -33,8 +33,7 @@ jobs:
           set -euo pipefail
           package_version=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' typst.toml)
           test "$package_version" = "$GITHUB_REF_NAME"
-          typst compile example.typ /tmp/paper.pdf
-          typst compile example-brief.typ /tmp/paper-brief.pdf
+          bash scripts/check.sh --ci
 
       - name: Build release archive
         shell: bash

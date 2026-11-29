@@ -6,7 +6,7 @@ authors = [ "Academic Template Collective",]
 license = "MIT"
 description = "A clean, modern academic working-paper template for SSRN and general research drafts."
 categories = [ "paper",]
-exclude = [ "/screenshots/", "/example*.typ", "/extra.typ",]
+exclude = [ "/screenshots/", "/example*.typ", "/extra.typ", "/tests/", "/scripts/",]
 
 [template]
 path = "template"
