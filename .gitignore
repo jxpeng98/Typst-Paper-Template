@@ -9,3 +9,6 @@ localUpdate.sh
 publishUpdate.sh
 
 localUpdate.py
+.agents/runs/
+.agents/queue/
+.agents/sessions.json
