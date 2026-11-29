@@ -300,6 +300,10 @@ compare_trees() {
         dim_ref=$(identify -format '%wx%h' "$ref_p")
         dim_cur=$(identify -format '%wx%h' "$cur_p")
       fi
+      if [ "$cmp_rc" -gt 1 ]; then
+        printf 'error: ImageMagick comparison failed for %s (exit %d): %s\n' "$page" "$cmp_rc" "$ae_out" >&2
+        return 1
+      fi
       ae_val="${ae_out%% *}"
 
       if [ "$cmp_rc" -eq 0 ] && [ "$ae_val" = "0" ] && [ "$dim_ref" = "$dim_cur" ]; then

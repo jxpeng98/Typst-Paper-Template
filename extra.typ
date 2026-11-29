@@ -125,3 +125,32 @@
   supplement: auto,
   content,
 )
+
+// Native equivalents for the four table helpers exported by the 0.10 starter.
+#let hlinex = table.hline
+#let _span-cell(body, ..options) = {
+  if type(body) == content and body.func() == table.cell {
+    let fields = body.fields()
+    let inner = fields.remove("body")
+    table.cell(..(fields + options.named()), inner)
+  } else {
+    table.cell(..options, body)
+  }
+}
+#let rowspanx(length, body, ..options) = _span-cell(body, rowspan: length, ..options)
+#let colspanx(length, body, ..options) = _span-cell(body, colspan: length, ..options)
+
+#let tablex(auto-lines: true, auto-hlines: auto, auto-vlines: auto, stroke: 0.5pt, ..options) = {
+  let horizontal = if auto-hlines == auto { auto-lines } else { auto-hlines }
+  let vertical = if auto-vlines == auto { auto-lines } else { auto-vlines }
+  let rule = if stroke == auto { 0.5pt } else { stroke }
+  let horizontal-stroke = if horizontal { rule }
+  let vertical-stroke = if vertical { rule }
+  // Legacy tables may mark positions already occupied by a span with ().
+  let cells = options.pos().filter(cell => cell != ())
+  table(
+    stroke: (top: horizontal-stroke, bottom: horizontal-stroke,
+             left: vertical-stroke, right: vertical-stroke),
+    ..options.named(), ..cells,
+  )
+}

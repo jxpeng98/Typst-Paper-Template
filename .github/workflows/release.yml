@@ -34,6 +34,8 @@ jobs:
           package_version=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' typst.toml)
           test "$package_version" = "$GITHUB_REF_NAME"
           bash scripts/check.sh --ci
+          bash tests/check-diff.sh
+          bash tests/check-booktabs.sh
 
       - name: Build release archive
         shell: bash

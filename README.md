@@ -248,6 +248,11 @@ that need those features:
 label, upright body, right-aligned `∎`), sharing one sequential counter with
 `1B` vertical spacing and no background fills.
 
+Earlier starters can still use their table, rule and span helpers. The bundled
+`extra.typ` implements these with native Typst tables. If your paper uses
+third-party callbacks such as `map-cells`, keep its original local `extra.typ`
+when updating the paper template.
+
 The full [`example.typ`](example.typ) demonstrates theorem, proposition, proof,
 booktabs table with `table-note`, and bibliography usage. The smaller
 [`example-brief.typ`](example-brief.typ) uses only the core template in inline
@@ -319,11 +324,12 @@ layout: (
 )
 
 = Introduction
-Main text citing @keller2024 and referencing @app-proofs (@tab-app, @eq-app).
+Main text citing @keller2024. See @app-proofs for the derivation.
 
 #show: appendix
 
 = Proofs and Auxiliary Tables <app-proofs>
+The derivation uses the same assumptions as the main text.
 ```
 
 When `meta.bibliography` is set and `#show: appendix` is called, references are

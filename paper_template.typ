@@ -41,6 +41,8 @@
       ""
     } else if it.has("text") and type(it.text) == str {
       it.text
+    } else if it.has("child") {
+      _plain-text(it.child)
     } else if it.has("body") {
       _plain-text(it.body)
     } else if it.has("children") {
@@ -332,7 +334,7 @@
     accent: _option(theme, "accent", default-paper-style.accent),
     rule: _option(theme, "rule", default-paper-style.rule),
     fontsize: B,
-    paper: _option(layout, "paper", "a4"),
+    paper: _option(layout, "paper", none),
     margin: _option(layout, "margin", (left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm)),
     title: _option(meta, "title", flat.title),
     subtitle: _option(meta, "subtitle", flat.subtitle),
@@ -653,8 +655,8 @@
   )
   show link: set text(fill: cfg.accent)
 
+  set page(paper: cfg.paper) if cfg.paper != none
   set page(
-    paper: cfg.paper,
     margin: cfg.margin,
     numbering: "1",
     header: if cfg.short-title != none {
@@ -817,47 +819,43 @@
       it
     } else {
       let children = it.children
-      let has-top = _is-hline(children.first()) or children.any(c => _is-hline(c) and c.at("y", default: none) == 0)
-      let has-bottom = _is-hline(children.last())
-      // Base case: stop recursion once top and bottom rules are present.
-      if has-top and has-bottom {
+      let header-idx = children.position(_is-header)
+      let hline-at(child, row) = _is-hline(child) and child.at("y", default: auto) == row
+      let has-top = hline-at(children.first(), auto) or children.any(c => hline-at(c, 0))
+      let has-bottom = hline-at(children.last(), auto)
+      let explicit-mid = children.any(c => hline-at(c, 1))
+      let needs-mid = if header-idx != none {
+        let header = children.at(header-idx)
+        let next = children.at(header-idx + 1, default: none)
+        not explicit-mid and not (
+          (header.children.len() > 0 and _is-hline(header.children.last())) or
+          (next != none and hline-at(next, auto))
+        )
+      } else {
+        let cols = if type(it.columns) == int {
+          it.columns
+        } else if type(it.columns) == array {
+          it.columns.len()
+        } else {
+          1
+        }
+        let cells = children.filter(c => not _is-hline(c) and c.func() != table.vline)
+        not explicit-mid and cells.len() > cols
+      }
+      if has-top and has-bottom and not needs-mid {
         it
       } else {
-        let header-idx = children.position(_is-header)
-        let has-mid = if header-idx != none {
-          let hdr = children.at(header-idx)
-          let hdr-ends-hline = hdr.children.len() > 0 and _is-hline(hdr.children.last())
-          let next-is-hline = header-idx + 1 < children.len() and _is-hline(children.at(header-idx + 1))
-          hdr-ends-hline or next-is-hline or children.any(c => _is-hline(c) and c.at("y", default: none) == 1)
-        } else {
-          children.any(c => _is-hline(c) and c.at("y", default: none) == 1)
-        }
-
         let new-children = ()
         if not has-top {
           new-children.push(table.hline(y: 0, stroke: 0.8pt + cfg.text))
         }
-        if header-idx != none {
-          for (i, c) in children.enumerate() {
-            new-children.push(c)
-            if i == header-idx and not has-mid {
-              new-children.push(table.hline(stroke: 0.5pt + cfg.text))
-            }
-          }
-        } else {
-          let cols = if type(it.columns) == int {
-            it.columns
-          } else if type(it.columns) == array {
-            it.columns.len()
-          } else {
-            1
-          }
-          let cell-count = children.filter(c => not _is-hline(c) and c.func() != table.vline).len()
-          if not has-mid and cell-count > cols {
-            new-children.push(table.hline(y: 1, stroke: 0.5pt + cfg.text))
-          }
-          for c in children {
-            new-children.push(c)
+        if header-idx == none and needs-mid {
+          new-children.push(table.hline(y: 1, stroke: 0.5pt + cfg.text))
+        }
+        for (i, child) in children.enumerate() {
+          new-children.push(child)
+          if i == header-idx and needs-mid {
+            new-children.push(table.hline(stroke: 0.5pt + cfg.text))
           }
         }
         if not has-bottom {
