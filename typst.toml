@@ -1,6 +1,7 @@
 [package]
 name = "ssrn-scribe"
-version = "0.10.1"
+version = "0.11.0"
+compiler = "0.15.0"
 entrypoint = "paper_template.typ"
 authors = [ "Academic Template Collective",]
 license = "MIT"

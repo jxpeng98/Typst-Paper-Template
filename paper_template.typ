@@ -3,8 +3,8 @@
 // Copyright (c) 2026
 // Author:  Academic Template Collective
 // License: MIT
-// Version: 0.10.1
-// Date:    2026-08-27
+// Version: 0.11.0
+// Date:    2026-11-29
 // Email:   maintainers@example.invalid
 ///////////////////////////////
 

@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.11.0] - 2026-11-29
+
+- Refine default working-paper typography to 12pt Times (`B = 12pt`), `1.5em`
+  first-line paragraph indentation with no inter-paragraph gap, `1.3B`
+  single-spaced baseline distance, English hyphenation, non-dotted headings
+  (`1`, `1.1`, `1.1.1`) scaled with `B`, STIX Two Math (`theme.math-font`),
+  `(1)` equation references, and a 30% `0.5pt` footnote rule with `0.83B`
+  entries.
+- Add `layout.line-spacing` (`"single"`, `"onehalf"`, `"double"`), keeping
+  footnotes, captions, tables, the abstract, and references single-spaced, plus
+  `layout.paper` (default `"a4"`).
+- Redesign cover (`maketitle: true`) and inline (`maketitle: false`) title
+  blocks: unnumbered cover page with body numbering starting at 1 (`0.9B`),
+  collapsible top padding (~1/5 down the text area), centred abstract block,
+  `B`-scaled label/date sizes, `meta.draft-note`, and plain-text PDF metadata
+  (`title`, `author`, `keywords`) safe for rich content.
+- Add classic figure/table styling: `1.5B` vertical float spacing, top table
+  captions and bottom figure captions with bold labels, default 3-rule booktabs
+  tables with `table.hline` deduplication, one-line plain-grid opt-out
+  (`layout.table-style: "plain"` or `set table(stroke: ...)`), and exported
+  `table-note`.
+- Set bibliography defaults (`chicago-author-date`, `"References"`, `0.95B`
+  single-spaced with `0.6B` spacing between entries) via set rules, add
+  `layout.bibliography-pagebreak`, and place `meta.bibliography` once before
+  the appendix when `#show: appendix` is used.
+- Export `appendix` (`#show: appendix` and `appendix.with(pagebreak: false)`)
+  with `"A"` / `"A.1"` headings, `"Appendix"` supplement, per-section reset
+  `"Table A1"` / `"Figure A1"` numbering, and `"(A1)"` equations.
+- Add manuscript options `layout.line-numbers` and `meta.short-title` (both
+  suppressed on the cover and on page 1 in inline mode).
+- Overhaul `extra.typ` / `template/extra.typ`: remove deprecated `tablex`,
+  remove the lime remark fill, add shared-counter `proposition`, `corollary`,
+  and `definition` blocks alongside `theorem`, `lemma`, `remark`, and `proof`
+  (`∎`) with `1B` vertical spacing.
+- Update the starter (`template/main.typ` + `template/refs.bib`), examples,
+  README recipes, screenshots, thumbnail, and add `scripts/check.sh`
+  verification harness; pin `compiler = "0.15.0"` in `typst.toml`.
+
 ## [0.10.1] - 2026-08-27
 
 - Reset body-footnote numbering after title-page author notes so the first

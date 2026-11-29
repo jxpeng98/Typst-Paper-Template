@@ -2,9 +2,10 @@
 
 SSRN Scribe is a dependency-light Typst template for working papers, preprints,
 and general academic manuscripts. Its defaults follow the conventional SSRN
-working-paper pattern: a separate title page, centered author metadata, an
-abstract and keywords block, Times-style typography, numbered serif headings,
-grayscale output, and one-inch margins.
+working-paper pattern: an unnumbered title page, centered author metadata and
+abstract block, 12pt Times-style body typography with indented paragraphs,
+STIX Two Math, booktabs tables, Chicago author-date references, monochrome
+output, and one-inch margins.
 
 All authors, institutions, studies, data, and results in the repository examples
 are fictional.
@@ -27,8 +28,8 @@ are fictional.
 
 | Use case | Setting | Result |
 | --- | --- | --- |
-| Working paper, preprint, or review manuscript | `maketitle: true` | Separate title page followed by the numbered manuscript body |
-| Short paper, note, handout, or internal draft | `maketitle: false` | Compact title block at the top of page 1 |
+| Working paper, preprint, or review manuscript | `maketitle: true` | Unnumbered title page followed by the manuscript body starting on page 1 |
+| Short paper, note, handout, or internal draft | `maketitle: false` | Compact title block at the top of page 1 (numbered 1) |
 
 The title mode changes only the front matter. Body typography and heading
 numbering remain consistent.
@@ -38,7 +39,7 @@ numbering remain consistent.
 Create a project from Typst Universe:
 
 ```bash
-typst init @preview/ssrn-scribe:0.10.1
+typst init @preview/ssrn-scribe:0.11.0
 cd ssrn-scribe
 typst compile main.typ
 ```
@@ -47,12 +48,14 @@ The generated project contains:
 
 ```text
 ssrn-scribe/
-├── main.typ   # minimal paper starter
-└── extra.typ  # optional theorem, table, and diagram helpers
+├── main.typ   # working-paper starter with equation, table, bibliography, and appendix
+├── refs.bib   # fictional starter bibliography
+└── extra.typ  # optional theorem, tablem, and CeTZ diagram helpers
 ```
 
-The core `paper` template has no helper-package dependency. `extra.typ` is only
-loaded when you import it explicitly.
+The core template exports `paper`, `appendix`, and `table-note` with zero
+external package dependencies. `extra.typ` is only loaded when you import it
+explicitly.
 
 During editing, rebuild automatically with:
 
@@ -65,15 +68,15 @@ typst watch main.typ
 1. Replace the placeholder title, author fields, abstract, and keywords in
    `main.typ`.
 2. Choose separate or inline title mode with `layout.maketitle`.
-3. Write the manuscript with ordinary Typst headings.
-4. Add a bibliography only when citations are present.
+3. Write the manuscript with ordinary Typst headings, equations, and figures.
+4. Replace the fictional entries in `refs.bib` with your own bibliography.
 5. Compile and inspect the title page, first body page, heading hierarchy,
-   equations, tables, and references.
+   equations, tables, references, and appendix.
 
 ## Minimal example
 
 ```typst
-#import "@preview/ssrn-scribe:0.10.1": paper
+#import "@preview/ssrn-scribe:0.11.0": paper, appendix, table-note
 
 #show: paper.with(
   meta: (
@@ -98,12 +101,13 @@ Typst passes the remaining document body to `paper.with(...)` automatically.
 
 ## Recommended manuscript workflow
 
-- Keep title-page information in `meta`.
-- Keep typography changes in `theme`.
-- Keep page structure and rhythm in `layout`.
-- Write the manuscript body after the `#show: paper.with(...)` rule.
-- Import `extra.typ` only when the paper needs theorem, table, or diagram
-  helpers.
+- Keep title-page and document metadata in `meta`.
+- Keep typography and font overrides in `theme`.
+- Keep page geometry, spacing, and manuscript options in `layout`.
+- Write the manuscript body after `#show: paper.with(...)`, and switch to
+  `#show: appendix` at the start of appendix sections.
+- Import `extra.typ` only when the paper needs theorem, `tablem`, or CeTZ
+  diagram helpers.
 
 Start from the defaults and override only settings required by a venue or
 submission stage. This makes later migrations easier than copying individual
@@ -115,61 +119,68 @@ Settings are grouped by purpose so the starter stays memorable:
 
 | Group | Use it for |
 | --- | --- |
-| `meta` | Title, subtitle, authors, date, abstract, keywords, JEL codes, acknowledgments, and bibliography |
-| `theme` | Fonts, semantic colors, and type sizes |
-| `layout` | Title-page mode, margins, author grid, text measure, and spacing |
+| `meta` | Title, subtitle, short title, authors, date, draft note, abstract, keywords, JEL codes, acknowledgments, and bibliography |
+| `theme` | Body, heading, and math fonts, semantic colors, and type sizes |
+| `layout` | Title-page mode, paper size, margins, line spacing, line numbers, table style, bibliography pagebreak, author grid, and rhythm preset |
 
 ### Author fields
 
 Each author accepts `name` and optional `department`, `affiliation`, `email`, and
-`note` fields. A `note` becomes a title-page footnote.
+`note` fields. A `note` becomes a symbol title-page footnote, while body
+footnotes restart at `1`.
+
+### PDF metadata
+
+SSRN Scribe automatically populates PDF `title`, `author`, and `keywords`
+metadata from `meta` as plain text. Rich Typst content in titles or keywords
+is converted safely without compilation errors.
 
 ### Bibliography
 
-Typst accepts BibLaTeX `.bib` files and Hayagriva `.yaml` files. Add the rendered
-bibliography to `meta`:
+Typst accepts BibLaTeX `.bib` files and Hayagriva `.yaml` files. SSRN Scribe
+sets `"chicago-author-date"` and title `"References"` as Typst `set` rules, so
+both `meta.bibliography` and a manual `#bibliography(...)` inherit them while
+explicit `style:` or `title:` arguments still win:
 
 ```typst
 meta: (
-  bibliography: bibliography(
-    "references.bib",
-    title: "References",
-    style: "apa",
-  ),
+  bibliography: bibliography("refs.bib"),
 )
 ```
 
 Use citation keys normally in the document:
 
 ```typst
-Prior work motivates the scheduling rule @chen2025publicaudit.
+Prior work motivates the scheduling rule @keller2024.
 ```
 
-When `meta.bibliography` is set, SSRN Scribe renders it after the manuscript
-body. The repository's sample bibliography contains fictional records; replace
-it in your own paper.
+By default, `meta.bibliography` starts on a new page in cover mode and continues
+on the same page in inline mode (`layout.bibliography-pagebreak: auto`). If the
+body calls `#show: appendix`, references are placed automatically once before
+the appendix.
 
 ## Default working-paper design
 
-The defaults deliberately avoid a branded or editorial look. They are intended
-to resemble the broadly used economics, law, business, and social-science
-working papers commonly distributed through SSRN.
+The defaults deliberately avoid a branded or editorial look. They follow the
+monochrome Times working-paper convention used across economics, law, business,
+and social-science papers distributed through SSRN.
 
 | Role | Default |
 | --- | --- |
-| Body font | `Times New Roman`, 11pt; `Libertinus Serif` fallback |
-| Heading font | Same serif family, bold |
+| Body font | `Times New Roman`, 12pt (`B`); `Libertinus Serif` fallback |
+| Heading font | Follows body font; H1 `1.2B` bold, H2 `1.05B` bold, H3 `1B` italic |
+| Math font | `STIX Two Math`; `New Computer Modern Math` fallback |
+| Equation numbering | `(1)` right-aligned; `@eq` references render `(1)` as links |
 | Main text and headings | `#111111` |
 | Muted metadata | `#444444` |
 | Links | Black, preserving grayscale output |
 | Rules | Neutral gray `#8a8a8a` |
-| Page margin | 2.54cm on all sides |
-| Body leading | `0.62em` at the default preset |
-| Paragraph spacing | `0.55em` at the default preset |
-| Word spacing | `100%` |
-
-`body-line-leading` is Typst paragraph leading, meaning the extra space between
-lines rather than a CSS-style total line height.
+| Paper and margins | A4 with 2.54cm margins on all sides |
+| Line spacing | `"single"` (~`1.3B` baseline distance); `"onehalf"` (~`1.5B`) and `"double"` (~`2.0B`) available |
+| Paragraphs | `1.5em` first-line indent (none after headings/blocks), no extra gap, justified, English hyphenation |
+| Footnotes | 30% `0.5pt` rule, `0.83B` single-spaced entries, `0.5em` gap |
+| Tables and figures | Booktabs rules (`0.8pt` top/bottom, `0.5pt` under header, no vertical rules), table captions on top, figure captions below, `0.92B` bold labels, `1.5B` vertical spacing |
+| Bibliography | `chicago-author-date`, `"References"`, `0.95B` single-spaced with `0.6B` spacing between entries |
 
 Semantic theme values can be overridden together:
 
@@ -177,7 +188,8 @@ Semantic theme values can be overridden together:
 #let theme = (
   font: ("Times New Roman", "Libertinus Serif"),
   heading-font: ("Times New Roman", "Libertinus Serif"),
-  body-size: 11pt,
+  math-font: ("STIX Two Math", "New Computer Modern Math"),
+  body-size: 12pt,
   text: rgb("#111111"),
   heading: rgb("#111111"),
   muted: rgb("#444444"),
@@ -196,53 +208,162 @@ Common layout keys are:
 | Key | Purpose | Default |
 | --- | --- | --- |
 | `preset` | Coordinated rhythm: `"compact"`, `"default"`, or `"relaxed"` | `"default"` |
-| `maketitle` | Put front matter on a separate title page | `true` |
+| `maketitle` | Put front matter on an unnumbered title page | `true` |
+| `paper` | Any Typst paper name (e.g., `"a4"`, `"us-letter"`) | `"a4"` |
 | `margin` | Page margin | `(left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm)` |
-| `author-columns` | Override the automatic author grid | `none` |
+| `line-spacing` | Body line spacing: `"single"`, `"onehalf"`, or `"double"` | `"single"` |
+| `line-numbers` | Continuous left-margin line numbers on body pages (never on cover or inline page 1) | `false` |
+| `table-style` | Default table styling: `"booktabs"` or `"plain"` | `"booktabs"` |
+| `bibliography-pagebreak` | Pagebreak before `meta.bibliography`: `auto`, `true`, or `false` | `auto` |
+| `author-columns` | Override the automatic 1–3 column author grid | `none` |
 | `author-alignment` | Align each author block | `center` |
-| `cover-text-width` | Width of abstract and metadata on the title page | `86%` |
-| `body-line-leading` | Optional override for space between body lines | `0.62em` at the default preset |
-| `body-paragraph-spacing` | Optional override for space between body paragraphs | `0.55em` at the default preset |
-| `body-first-line-indent` | First-line paragraph indent | `0em` |
+| `cover-text-width` | Width of the centred abstract block | `86%` |
+| `body-line-leading` | Explicit override for body line leading (beats `line-spacing`) | `0.64em` at default preset |
+| `body-paragraph-spacing` | Explicit override for spacing between body paragraphs | equals `body-line-leading` |
+| `body-first-line-indent` | First-line paragraph indent | `1.5em` |
 | `body-text-spacing` | Word spacing | `100%` |
 
-For a wider review manuscript, select the relaxed preset without changing the
-visual identity:
-
-```typst
-layout: (
-  preset: "relaxed",
-)
-```
-
 `preset` is also accepted as a top-level argument, matching modernpro-cv and
-modernpro-coverletter. The older spellings `density: "balanced"` and
-`density: "spacious"` still resolve.
+modernpro-coverletter.
 
-Each preset coordinates title-page spacing, author rows, front matter, body
-leading, paragraph rhythm, and the space above and below all three heading
-levels. Additional advanced keys can override individual tokens such as
-`heading-1-after`, `cover-spacing`, inline-title sizes, author gutters, and
-front-matter gaps. See `example.typ` for a complete grouped setup.
+Each preset scales title-page spacing, author rows, front matter, single-spaced
+body leading, and the space above and below all three heading levels with `B`.
+Footnotes, captions, tables, the abstract, and references remain single-spaced
+in every `line-spacing` mode.
 
 ## Optional advanced helpers
 
-The generated `extra.typ` file provides theorem/proof blocks, equation helpers,
-`tablex` and `tablem`, and CeTZ diagram utilities. Enable it only in papers that
-need those features:
+The generated `extra.typ` file provides restrained theorem/proof environments,
+`eq`, `treemap`, `tablem`, and CeTZ diagram utilities. Enable it only in papers
+that need those features:
 
 ```typst
 #import "extra.typ": *
 #show: great-theorems-init
 ```
 
-The full [`example.typ`](example.typ) demonstrates theorem and table helpers.
-The smaller [`example-brief.typ`](example-brief.typ) uses only the core template.
+`extra.typ` exports `theorem`, `lemma`, `proposition`, `corollary` (bold label
+`"Theorem 1 (Title)."`, italic body), `definition` (bold label, upright body),
+`remark` (italic label, upright body, no fill), and `proof` (italic `"Proof."`
+label, upright body, right-aligned `∎`), sharing one sequential counter with
+`1B` vertical spacing and no background fills.
 
-`mitex` remains commented out in `extra.typ` because compatibility depends on
-the Typst and package versions you select.
+The full [`example.typ`](example.typ) demonstrates theorem, proposition, proof,
+booktabs table with `table-note`, and bibliography usage. The smaller
+[`example-brief.typ`](example-brief.typ) uses only the core template in inline
+mode.
 
 ## Common recipes
+
+### Double spacing for journal submission
+
+```typst
+layout: (
+  line-spacing: "double",
+)
+```
+
+Use `"onehalf"` for 1.5× spacing. Footnotes, captions, tables, the abstract,
+and references automatically stay single-spaced.
+
+### Add continuous line numbers
+
+```typst
+layout: (
+  line-numbers: true,
+)
+```
+
+Line numbers render in the left margin at `0.75B` muted and never appear on the
+cover page or on page 1 in inline mode.
+
+### Add a running head
+
+```typst
+meta: (
+  short-title: [Queue-aware Scheduling for Shared Equipment],
+)
+```
+
+The running head appears centred in `0.85B` muted italic on body pages only
+(never on the cover or on page 1 in inline mode), while page numbers stay at the
+bottom centre.
+
+### Add a draft note
+
+```typst
+meta: (
+  date: "November 2026",
+  draft-note: [Preliminary draft — comments welcome.],
+)
+```
+
+### Use US Letter paper
+
+```typst
+layout: (
+  paper: "us-letter",
+)
+```
+
+### Add an appendix and place references before it
+
+```typst
+#import "@preview/ssrn-scribe:0.11.0": paper, appendix
+
+#show: paper.with(
+  meta: (
+    title: [Your Paper Title],
+    bibliography: bibliography("refs.bib"),
+  ),
+)
+
+= Introduction
+Main text citing @keller2024 and referencing @app-proofs (@tab-app, @eq-app).
+
+#show: appendix
+
+= Proofs and Auxiliary Tables <app-proofs>
+```
+
+When `meta.bibliography` is set and `#show: appendix` is called, references are
+rendered once before the appendix automatically. Appendix headings use `"A"` /
+`"A.1"` with supplement `"Appendix"`, figures and tables number `"A1"` / `"B1"`
+(resetting in each appendix section), and equations number `"(A1)"`. Use
+`#show: appendix.with(pagebreak: false)` to keep the appendix on the current
+page, or `layout.bibliography-pagebreak: false` to keep references on the same
+page.
+
+### Add table notes or restore plain grid tables
+
+```typst
+#import "@preview/ssrn-scribe:0.11.0": paper, table-note
+
+#figure(
+  kind: table,
+  caption: [Baseline estimates.],
+)[
+  #table(
+    columns: 3,
+    align: (left, right, right),
+    table.header([*Model*], [*Estimate*], [*Std. Error*]),
+    [Baseline], [0.42], [0.09],
+  )
+  #table-note[Notes: Standard errors in column 3 are clustered by facility.]
+]
+```
+
+To restore a full plain grid instead of booktabs rules, either set
+`layout: (table-style: "plain")` or add `#set table(stroke: 0.5pt)` in your
+document.
+
+### Override the math font
+
+```typst
+theme: (
+  math-font: ("New Computer Modern Math",),
+)
+```
 
 ### Use an inline title
 
@@ -281,32 +402,41 @@ layout: (
 ## Legacy flat API
 
 Older documents can continue to pass flat arguments such as `title`, `authors`,
-`font`, `fontsize`, and `maketitle` directly to `paper`. New documents should use
-`meta`, `theme`, and `layout`.
+`font`, `fontsize`, `body-line-leading`, `body-paragraph-spacing`, and
+`maketitle` directly to `paper`. Explicit user values continue to win over new
+defaults. New documents should use `meta`, `theme`, and `layout`.
 
 If grouped and flat values are mixed, grouped values win. This lets existing
 documents migrate one group at a time without changing their content.
 
 ## Troubleshooting
 
+- **Missing-font warnings (`unknown font family`):** Typst warns for every
+  uninstalled font family listed in a fallback tuple, even when a fallback
+  succeeds. On Linux or CI environments without `Times New Roman` or
+  `STIX Two Math`, install those fonts or override `theme.font`,
+  `theme.heading-font`, and `theme.math-font` with installed families such as
+  `"Libertinus Serif"` and `"New Computer Modern Math"`.
 - **Page 1 contains only front matter:** this is the expected
   `maketitle: true` working-paper layout; select `false` for an inline title.
-- **Times New Roman is unavailable:** the default falls back to Libertinus
-  Serif, or set another installed serif family in `theme`.
 - **An optional helper import fails:** remove the `extra.typ` import when those
   helpers are unused, or update the package versions inside that file.
-- **The manuscript feels too tight:** select `preset: "relaxed"` before changing
-  individual leading or heading gaps.
+- **The manuscript feels too tight:** select `preset: "relaxed"` or
+  `line-spacing: "onehalf"` before changing individual leading or heading gaps.
 - **References do not appear:** pass the constructed bibliography through
-  `meta.bibliography`, not as an unused standalone expression.
+  `meta.bibliography` (or place `#bibliography("refs.bib")` in the body) and
+  include at least one citation.
 
 ## Local development
 
-From this repository, compile both examples with:
+From this repository root (requires Typst 0.15.1, plus ImageMagick `magick` for
+`--diff`), run the verification harness:
 
 ```bash
-typst compile example-brief.typ
-typst compile example.typ
+bash scripts/check.sh              # compile examples, starter, and tests (strict: 0 warnings)
+bash scripts/check.sh --ci         # tolerate unknown-font warnings only
+bash scripts/check.sh --png .build/png   # render all pages at 144 ppi
+bash scripts/check.sh --diff main  # render and visually diff against a git ref
 ```
 
 All people, institutions, studies, and results in the examples are fictional.

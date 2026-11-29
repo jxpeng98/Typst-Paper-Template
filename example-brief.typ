@@ -16,7 +16,7 @@
         affiliation: "Northbridge University",
       ),
     ),
-    date: "June 2026",
+    date: "November 2026",
     abstract: [
       This fictional crossover pilot examines whether quieter library zones are
       associated with longer uninterrupted study sessions. Forty-eight
@@ -26,13 +26,8 @@
     ],
     keywords: [library soundscapes, sustained attention, crossover design],
   ),
-  theme: (
-    font: ("Times New Roman", "Libertinus Serif"),
-    heading-font: ("Times New Roman", "Libertinus Serif"),
-  ),
   layout: (
     maketitle: false,
-    density: "balanced",
   ),
 )
 

@@ -1,4 +1,4 @@
-#import "paper_template.typ": paper
+#import "paper_template.typ": paper, table-note
 #import "extra.typ": *
 
 #show: great-theorems-init
@@ -22,7 +22,7 @@
         email: "noah.adeyemi@example.edu",
       ),
     ),
-    date: "June 2026",
+    date: "November 2026",
     abstract: [
       Shared laboratories often schedule instruments in arrival order even when
       switching between sample families requires substantial setup time. We
@@ -38,38 +38,28 @@
       This demonstration uses invented data and does not describe a real
       institution or experiment.
     ],
-  ),
-  theme: (
-    font: ("Times New Roman", "Libertinus Serif"),
-    heading-font: ("Times New Roman", "Libertinus Serif"),
-    body-size: 11pt,
-    text: rgb("#111111"),
-    heading: rgb("#111111"),
-    muted: rgb("#444444"),
-    accent: rgb("#111111"),
-    rule: rgb("#8a8a8a"),
+    bibliography: bibliography("template/refs.bib"),
   ),
   layout: (
     maketitle: true,
-    density: "balanced",
-    margin: (left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm),
+    preset: "default",
     author-columns: 2,
-    cover-text-width: 90%,
   ),
 )
 
 = Introduction
 
 Universities increasingly operate microscopes, spectrometers, and fabrication
-tools as shared facilities. A simple arrival-order queue is transparent, but it
-can trigger repeated changeovers between sample families. When setup consumes a
-large share of instrument time, a small amount of batching may improve access
-for the whole user community.
+tools as shared facilities @keller2024. A simple arrival-order queue is
+transparent, but it can trigger repeated changeovers between sample families.
+When setup consumes a large share of instrument time, a small amount of
+batching may improve access for the whole user community.
 
-This study compares two scheduling policies in a stylized facility. The first
-serves jobs in arrival order. The second may hold a job briefly when another job
-from the current sample family is already waiting. The design goal is not to
-eliminate waiting, but to reduce avoidable setup while keeping delays bounded.
+This study compares two scheduling policies in a stylized facility
+@morales2025. The first serves jobs in arrival order. The second may hold a
+job briefly when another job from the current sample family is already waiting.
+The design goal is not to eliminate waiting, but to reduce avoidable setup
+while keeping delays bounded.
 
 = Scheduling model
 
@@ -81,7 +71,7 @@ and all jobs are available before the schedule begins.
   For a fixed set of available jobs, processing each sample family in one
   contiguous batch weakly reduces total setup time relative to any schedule
   that returns to a previously processed family.
-]
+] <thm-batch>
 
 #proof[
   Every return to a previously processed family creates at least one additional
@@ -90,17 +80,25 @@ and all jobs are available before the schedule begins.
   produces one block per family with no greater total setup time.
 ]
 
-The proposition motivates batching, but it does not by itself protect individual
-users from long delays. Our queue-aware policy therefore imposes a maximum hold
-time before the oldest waiting job must be served.
+#proposition(title: "Bounded waiting time")[
+  Imposing a finite maximum hold time $h > 0$ preserves the setup reduction
+  from @thm-batch whenever arrival bursts within a sample family occur within
+  interval $h$, while capping individual delay overhead.
+]
+
+The results motivate a queue-aware policy that batches compatible samples while
+enforcing an explicit waiting-time ceiling for the oldest queued request.
 
 = Simulation design
 
 The fictional simulation covers a thirty-day operating period with eight-hour
 days. Arrivals follow the same demand trace under each policy. We vary only the
-scheduling rule and summarize one hundred replications.
+scheduling rule and summarize one hundred replications in @tab-sim.
 
-#align(center)[
+#figure(
+  kind: table,
+  caption: [Simulated facility outcomes across scheduling policies.],
+)[
   #table(
     columns: 4,
     align: (left, right, right, right),
@@ -109,15 +107,17 @@ scheduling rule and summarize one hundred replications.
     [Queue-aware batch], [51 min], [11%], [77%],
     [Long batch], [73 min], [8%], [79%],
   )
-]
+  #table-note[Notes: Fictional discrete-event simulation summarizing 100 replications over thirty eight-hour days.]
+] <tab-sim>
 
 = Results
 
-The queue-aware rule reduces the simulated setup share by seven percentage
-points and increases utilization by six points. Median waiting time rises by
-five minutes, while the ninety-fifth percentile remains below the configured
-hold-time limit. The long-batch policy saves more setup time but produces a much
-larger delay, illustrating why utilization alone is an incomplete objective.
+As reported in @tab-sim, the queue-aware rule reduces the simulated setup share
+by seven percentage points and increases utilization by six points. Median
+waiting time rises by five minutes, while the ninety-fifth percentile remains
+below the configured hold-time limit. The long-batch policy saves more setup
+time but produces a much larger delay, illustrating why utilization alone is an
+incomplete objective.
 
 = Discussion
 
