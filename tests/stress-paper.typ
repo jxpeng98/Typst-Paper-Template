@@ -1,4 +1,4 @@
-#import "../paper_template.typ": paper, table-note
+#import "../paper_template.typ": paper, appendix, table-note
 
 #show: paper.with(
   meta: (
@@ -167,3 +167,58 @@ relative to uncoordinated arrival-order dispatch, with virtually no loss in
 aggregate throughput. The cost identity in @eq-cost and the numerical summary
 in @tab-summary highlight that buffering peak waves before they reach the
 transfer hub shown in @fig-corridor yields disproportionate reliability gains.
+Robustness checks across alternative elasticities appear in @app-sensitivity
+(see @tab-app-sens and @eq-app-delay), and baseline calibration parameters are
+summarized in @app-calibration (@tab-app-calib).
+
+#show: appendix
+
+= Sensitivity Analysis <app-sensitivity>
+
+This appendix reports auxiliary robustness checks referenced from the main
+text. In @app-sensitivity and @app-elasticity, all figures, tables, and
+equations follow section-letter numbering.
+
+== Alternative Demand Elasticities <app-elasticity>
+
+Under isoelastic carrier response with elasticity $eta > 0$, adjusted peak
+arrival volume satisfies
+
+$ tilde(q)_t = q_t (1 + tau_t)^(-eta) $ <eq-app-delay>
+
+where $tau_t$ denotes the posted peak reservation surcharge. @tab-app-sens
+summarizes simulated median dwell times evaluated via @eq-app-delay across
+three elasticity regimes.
+
+#figure(
+  kind: table,
+  caption: [Simulated median dwell times across alternative demand elasticities.],
+)[
+  #table(
+    columns: 3,
+    align: (left, right, right),
+    table.header([*Elasticity ($eta$)*], [*Median Dwell (min)*], [*On-Time Share*]),
+    [Low ($0.15$)], [46], [90.1%],
+    [Baseline ($0.30$)], [43], [91.8%],
+    [High ($0.50$)], [39], [93.6%],
+  )
+  #table-note[Notes: Fictional sensitivity runs holding corridor capacity fixed across ninety simulated days.]
+] <tab-app-sens>
+
+= Calibration Summary <app-calibration>
+
+Counters reset in @app-calibration so auxiliary parameters start at `B1`
+(@eq-app-calib and @tab-app-calib).
+
+$ K_("eff") = K (1 - delta) $ <eq-app-calib>
+
+#figure(
+  table(
+    columns: 3,
+    align: (left, right, left),
+    table.header([*Parameter*], [*Value*], [*Interpretation*]),
+    [$K$], [120], [Nominal hourly yard throughput],
+    [$delta$], [0.05], [Scheduled inspection downtime share],
+  ),
+  caption: [Baseline calibration constants for the fictional corridor simulation.],
+) <tab-app-calib>

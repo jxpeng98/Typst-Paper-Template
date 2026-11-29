@@ -119,6 +119,9 @@ OPTIONS_VARIANTS=(
   "options-plain-table|table-style=plain"
   "options-bib-inline|bibliography-pagebreak=false"
   "options-inline-bib-break|maketitle=false bibliography-pagebreak=true"
+  "options-linenumbers|line-numbers=true"
+  "options-shorttitle|short-title=true"
+  "options-inline-manuscript|maketitle=false line-numbers=true short-title=true"
 )
 
 PASS_COUNT=0

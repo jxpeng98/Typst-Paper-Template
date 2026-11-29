@@ -21,6 +21,12 @@
 } else {
   auto
 }
+#let opt-line-numbers = sys.inputs.at("line-numbers", default: "false") == "true"
+#let opt-short-title = if sys.inputs.at("short-title", default: "false") == "true" {
+  [Option Matrix Verification]
+} else {
+  none
+}
 
 #let theme-opts = if opt-fontsize != none {
   (body-size: opt-fontsize)
@@ -35,6 +41,7 @@
     } else {
       [Option Matrix Verification Manuscript]
     },
+    short-title: opt-short-title,
     subtitle: [Exercising maketitle, fontsize, and preset configurations],
     authors: (
       (
@@ -72,6 +79,7 @@
     preset: opt-preset,
     line-spacing: opt-line-spacing,
     paper: opt-paper,
+    line-numbers: opt-line-numbers,
     table-style: opt-table-style,
     bibliography-pagebreak: opt-bib-break,
   ),

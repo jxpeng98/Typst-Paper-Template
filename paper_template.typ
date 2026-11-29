@@ -336,6 +336,7 @@
     margin: _option(layout, "margin", (left: 2.54cm, right: 2.54cm, top: 2.54cm, bottom: 2.54cm)),
     title: _option(meta, "title", flat.title),
     subtitle: _option(meta, "subtitle", flat.subtitle),
+    short-title: _option(meta, "short-title", none),
     maketitle: _option(layout, "maketitle", flat.maketitle),
     authors: _option(meta, "authors", flat.authors),
     date: _option(meta, "date", flat.date),
@@ -371,6 +372,7 @@
     inline-abstract-gap: _option(layout, "inline-abstract-gap", rhythm.inline-abstract-gap),
     line-spacing: line-spacing,
     single-leading: single-leading,
+    line-numbers: _option(layout, "line-numbers", false),
     table-style: _option(layout, "table-style", "booktabs"),
     bibliography-pagebreak: _option(layout, "bibliography-pagebreak", auto),
     body-line-leading: body-line-leading,
@@ -501,6 +503,50 @@
 #let _is-hline(c) = c.func() == table.hline
 #let _is-header(c) = c.func() == table.header
 
+#let _paper-bib-config = state("_ssrn-paper-bib-config", none)
+#let _paper-appendix-placed-bib = state("_ssrn-paper-appendix-placed-bib", false)
+#let _paper-in-appendix = state("_ssrn-paper-in-appendix", false)
+
+#let appendix(pagebreak: true, doc) = {
+  // Place meta.bibliography once before the appendix; the unconditional update
+  // outside context ensures state convergence without layout warnings.
+  context {
+    let bib-cfg = _paper-bib-config.get()
+    if bib-cfg != none and bib-cfg.bib != none and not _paper-appendix-placed-bib.get() {
+      if bib-cfg.pagebreak {
+        std.pagebreak(weak: true)
+      }
+      bib-cfg.bib
+    }
+  }
+  _paper-appendix-placed-bib.update(true)
+
+  if pagebreak {
+    std.pagebreak(weak: true)
+  }
+
+  _paper-in-appendix.update(true)
+  counter(heading).update(0)
+  set heading(numbering: "A.1", supplement: "Appendix")
+  show heading.where(level: 1): it => {
+    counter(figure.where(kind: table)).update(0)
+    counter(figure.where(kind: image)).update(0)
+    counter(figure.where(kind: raw)).update(0)
+    counter(math.equation).update(0)
+    it
+  }
+  set figure(numbering: n => {
+    let sec = counter(heading).get().first()
+    numbering("A", sec) + numbering("1", n)
+  })
+  set math.equation(numbering: n => {
+    let sec = counter(heading).get().first()
+    "(" + numbering("A", sec) + numbering("1", n) + ")"
+  })
+
+  doc
+}
+
 #let table-note(body) = block(
   width: 100%,
   above: 0.5em,
@@ -611,6 +657,20 @@
     paper: cfg.paper,
     margin: cfg.margin,
     numbering: "1",
+    header: if cfg.short-title != none {
+      context {
+        if page.numbering != none and (cfg.maketitle or counter(page).get().first() > 1) {
+          align(center, text(
+            size: 0.85 * B,
+            font: cfg.heading-font,
+            fill: cfg.muted,
+            style: "italic",
+          )[#cfg.short-title])
+        }
+      }
+    } else {
+      auto
+    },
     footer: context {
       let num = page.numbering
       if num != none {
@@ -627,6 +687,15 @@
     author: doc-authors,
     keywords: doc-keywords,
   )
+
+  let do-bib-pagebreak = if cfg.bibliography-pagebreak == auto {
+    cfg.maketitle == true
+  } else {
+    cfg.bibliography-pagebreak == true
+  }
+  _paper-bib-config.update((bib: cfg.bibliography, pagebreak: do-bib-pagebreak))
+  _paper-appendix-placed-bib.update(false)
+  _paper-in-appendix.update(false)
 
   set footnote.entry(
     separator: line(length: 30%, stroke: 0.5pt + cfg.rule),
@@ -676,10 +745,16 @@
   show ref: it => {
     let el = it.element
     if el != none and el.func() == math.equation and el.numbering != none {
-      link(el.location(), numbering(
-        el.numbering,
-        ..counter(math.equation).at(el.location()),
-      ))
+      if _paper-in-appendix.at(el.location()) {
+        let sec = counter(heading).at(el.location()).first()
+        let eq-num = counter(math.equation).at(el.location()).first()
+        link(el.location(), "(" + numbering("A", sec) + numbering("1", eq-num) + ")")
+      } else {
+        link(el.location(), numbering(
+          el.numbering,
+          ..counter(math.equation).at(el.location()),
+        ))
+      }
     } else {
       it
     }
@@ -807,6 +882,19 @@
   show std.bibliography: set block(spacing: 1.2 * B)
   show std.bibliography: set grid(row-gutter: 1.2 * B)
 
+  set par.line(
+    numbering: if cfg.line-numbers {
+      n => {
+        if cfg.maketitle or counter(page).get().first() > 1 {
+          text(size: 0.75 * B, fill: cfg.muted)[#n]
+        }
+      }
+    } else {
+      none
+    },
+    numbering-scope: "document",
+  )
+
   set par(
     leading: cfg.body-line-leading,
     spacing: cfg.body-paragraph-spacing,
@@ -816,15 +904,12 @@
 
   doc
 
-  if cfg.bibliography != none {
-    let do-pagebreak = if cfg.bibliography-pagebreak == auto {
-      cfg.maketitle == true
-    } else {
-      cfg.bibliography-pagebreak == true
+  context {
+    if cfg.bibliography != none and not _paper-appendix-placed-bib.get() {
+      if do-bib-pagebreak {
+        pagebreak(weak: true)
+      }
+      cfg.bibliography
     }
-    if do-pagebreak {
-      pagebreak(weak: true)
-    }
-    cfg.bibliography
   }
 }
