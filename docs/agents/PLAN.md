@@ -246,12 +246,12 @@ The root and template copies stay identical.
 
 | ID | Owner | Strategy | Status |
 | --- | --- | --- | --- |
-| ssrn-t0-harness | antigravity | single | queued |
-| ssrn-t1-typography | antigravity | single | queued |
-| ssrn-t2-titlepage | antigravity | single | queued |
-| ssrn-t3-floats | antigravity | single | queued |
-| ssrn-t4-manuscript | antigravity | single | queued |
-| ssrn-t5-release-docs | antigravity | single | queued |
+| ssrn-t0-harness | antigravity | single | accepted |
+| ssrn-t1-typography | antigravity | single | accepted |
+| ssrn-t2-titlepage | antigravity | single | accepted |
+| ssrn-t3-floats | antigravity | single | accepted |
+| ssrn-t4-manuscript | antigravity | single | accepted |
+| ssrn-t5-release-docs | antigravity | single | accepted |
 
 Spec coverage:
 
@@ -284,3 +284,50 @@ Record the task, run ID, record path and accept or reject decision.
 When accepting, add `- Accepted commit: <full git commit hash>` on its own line.
 
 - 2026-11-29 planned: ssrn-t0-harness → ssrn-t1-typography → ssrn-t2-titlepage → ssrn-t3-floats → ssrn-t4-manuscript → ssrn-t5-release-docs, queued for Antigravity (single, each task `--after` the previous one, base a fresh branch commit). Records: docs/agents/records/<task>-antigravity.md. Accept gate pending.
+
+### Acceptance on 2026-11-29
+
+The original harness run stopped during Antigravity toolbox construction. Both failed session databases identify the Qiongli orchestration tool. Its parameter schema contains a control-character range written with Unicode escapes that the Antigravity regex validator rejected. The retry used the original briefs and Antigravity’s native sandbox in a clean local clone, with the unrelated plugin temporarily disabled. Each task started after its predecessor produced its commit and record.
+
+- ssrn-t0-harness accepted with the final checks below. Run `54471ccfa24340e7b6ba915914f04c3a`, [agent record](records/ssrn-t0-harness-antigravity.md).
+- Accepted commit: fa5de53ff7f6a5c5188f05d82013044ef74524e6
+- ssrn-t1-typography accepted with the final checks below. Run `9d30f145078d4ff3be3e96ab3db51754`, [agent record](records/ssrn-t1-typography-antigravity.md).
+- Accepted commit: ecafacbc7b31ca9488e20e7355ce0d9b13b994eb
+- ssrn-t2-titlepage accepted with the final checks below. Run `2c8be1c946fc449c899a07a4fc9e9d17`, [agent record](records/ssrn-t2-titlepage-antigravity.md).
+- Accepted commit: e9050364abd823f7ae75c7327b70bd89581b0886
+- ssrn-t3-floats accepted with the final checks below. Run `f55048b0204b4dfda261305ee2c9473e`, [agent record](records/ssrn-t3-floats-antigravity.md).
+- Accepted commit: 03533684f65e3c63d3ab8a91111932989a149681
+- ssrn-t4-manuscript accepted with the final checks below. Run `4e00705055734f6a9a51dac160ab46f4`, [agent record](records/ssrn-t4-manuscript-antigravity.md).
+- Accepted commit: 299149698138b990c7455badbe2a8908d00f36af
+- ssrn-t5-release-docs accepted with the final checks below. Run `30c42cf268b643139968c119117d3f61`, [agent record](records/ssrn-t5-release-docs-antigravity.md).
+- Accepted commit: 9d97e308e2f0984a2ffeafaa21f04c15b7360e77
+
+#### Final verification against S1–S14
+
+Tested on macOS with Typst 0.15.1. All six Antigravity commits above are on the local optimization branch. Independent fixes and regression tests are in `6ce87d396bb44a535af84645116ec5ac6b977571`.
+
+| Item | Result | Verification |
+| --- | --- | --- |
+| S1 Body text | Pass | At 12pt the three baseline distances measured 15.63, 18.03 and 24.03pt. Paragraph indent measured 18pt. The default renders on A4, the outer US Letter test renders at 612 × 792pt and the explicit paper option sets the requested size. The legacy flat configuration compiles. |
+| S2 Headings | Pass | H1–H3 use 1.2B, 1.05B and 1B with sticky blocks, the configured spacing and no trailing dot. The stress paper shows the three levels. The bibliography takes the unnumbered H1 style. |
+| S3 Mathematics | Pass | STIX Two Math is embedded in the measured PDFs. The display and linked body reference show (1). Forward references to appendix equations use the target section letter. |
+| S4 Title page | Pass | Inspected the title and stress-paper renders for the centred abstract, author grid, title position and symbolic notes. The dedicated cover has no printed number, the next page starts at 1 and body footnotes restart at 1. The long three-author fixture compiles without warnings. |
+| S5 Inline title | Pass | The short example fits on one numbered page with title, authors, date, abstract and body. A separate two-page fixture confirms the optional draft note on page one and the running head from page two. |
+| S6 Footnotes | Pass | The separator is 30% of the text area at 0.5pt, with 0.83B entries and a 0.5em entry gap. The measured footnote baseline stays at 12.97pt in all three body spacing modes. |
+| S7 Figures and tables | Pass | Verified caption positions, table notes, booktabs and the plain-grid override against the stress and theorem renders. Supplying only the outer horizontal rules now leaves the default header rule in place. Rendering this table with implicit and explicit header rules produced identical PNGs. |
+| S8 Bibliography | Pass | Cover and inline probes each produced exactly one References section before the appendix. The page-break variants compile, and the theorem fixture uses its explicit IEEE style and Works Cited title. The default bibliography has single-spaced entries with the extra inter-entry gap. |
+| S9 Appendix | Pass | The stress paper shows A, A.1 and B, with Table A1/B1 and (A1)/(B1). A separate PDF resolves forward to Figure B1, (B1) and Appendix B, then back to Figure A1, (A1) and Appendix A. The inline appendix fixture keeps the body, references and appendix on one page. |
+| S10 Manuscript options | Pass | Cover and inline probes verified running heads and draft notes, and the option renders cover continuous body line numbers. PDF metadata from styled text reads Working Paper, Dr. Jane Doe and both keywords. The rich-content variant compiles without warnings. |
+| S11 Code quality | Pass | Reviewed the implementation against F8, F11 and F12. The configuration receives one dictionary for the flat arguments, duplicate rules and the one-column wrapper are removed, and sizes scale with B. Both original main examples compile against the final code. |
+| S12 Optional helpers | Pass for the specified names and fixtures | The two helper files are byte-identical. They retain the four required package versions, with no deprecated table package import. In the theorem fixture six environments share numbers 1–6, with distinct labels and a proof end mark. The four legacy table exports work in the original paper example and in a combined row/column span test with empty placeholders. |
+| S13 Starter and release materials | Pass | The starter imports all three symbols from 0.11.0 and compiles against the staged working tree, with two fictional bibliography entries. All 17 README Typst snippets compile in context. Three 1191 × 1684 screenshots and the 1296 × 1833 thumbnail have zero differing pixels against fresh renders. Both tracked PDFs pass qpdf checks and all five pages match fresh renders at 100 ppi. |
+| S14 Harness | Pass | Strict, CI and CI without system fonts each passed 30/30. PDF and PNG mode passed 60/60 and produced 76 PNG pages. The main comparison passed 33/33 with 5 changed, 71 added and 0 removed pages. The harness rejects compiler errors and non-font warnings in CI. Its new end-to-end regression distinguishes ImageMagick exit codes 0, 1 and 2. CI also runs the partial-booktabs rendering regression. |
+
+#### Acceptance evidence and limits
+
+- The four requested regressions each failed independently on the Antigravity release commit before repair. Use `bash scripts/check.sh` for [styled metadata](../../tests/styled-metadata.typ), [inherited page size](../../tests/inherited-page.typ) and [older table helpers](../../tests/legacy-table.typ). Use `bash tests/check-diff.sh` for the [comparison error cases](../../tests/check-diff.sh). The [partial booktabs check](../../tests/check-booktabs.sh) compares two native renders byte for byte.
+- The five changed pages against main are example pages 1–2, the brief’s single page and starter pages 1–2. The additional pages come from extended examples, the starter and test fixtures. All 72 pages that already existed at the Antigravity release commit match its renders pixel for pixel after the corrections. The four new fixtures account for the remaining four pages. Before/after evidence is under `.build/screens/<task>/`. The five original pages also match the t0 baseline at AE 0.
+- Existing projects with package-specific callbacks or custom layout from the old third-party table engine can retain their original local extra.typ. The native compatibility checks cover the four former exports, the shipped 0.10.x examples, spans and rules. They do not establish equivalence to every third-party callback.
+- D8 freezes update.py. Its import matcher accepts a line importing only paper. A trial 0.11.1 bump in a disposable copy left the old multi-symbol import behind. At a future bump, reconcile the starter to a single import of paper, appendix and table-note from the new version. The accepted 0.11.0 starter has exactly one such import. The protected release scripts were unchanged.
+- Antigravity’s Qiongli plugin was re-enabled after the runs. A separate `agy plugin list --json` read returned `enabled: true`. This verifies the restored setting. The upstream tool-schema incompatibility was not changed.
+- The workflow’s validation commands were exercised locally, including with system fonts disabled. No hosted release run, tag or publication was performed.
