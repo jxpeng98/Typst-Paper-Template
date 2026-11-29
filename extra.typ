@@ -1,15 +1,6 @@
 #import "@preview/great-theorems:0.1.2": *
-
 #import "@preview/rich-counters:0.2.2": *
-
-// Optional LaTeX-style math conversion. `mitex:0.2.5` is not compatible with
-// Typst 0.15.0, so keep it disabled unless you pin a compatible Typst/package.
-// #import "@preview/mitex:0.2.5": *
-
 #import "@preview/cetz:0.5.2"
-
-#import "@preview/tablex:0.0.9": tablex, rowspanx, colspanx, hlinex
-
 #import "@preview/tablem:0.3.0": tablem
 
 #let _treemap(is-root: false, max-columns: 3, is-child-of-root: false, tree) = {
@@ -50,7 +41,6 @@
   }
 }
 
-
 #let _list-title(cont) = {
   let res = ([],)
   for child in cont.children {
@@ -62,7 +52,6 @@
   }
   res.sum()
 }
-
 
 #let _treemap-converter(cont) = {
   if not cont.has("children") {
@@ -81,35 +70,54 @@
   }
 }
 
-
 #let treemap(cont) = _treemap(is-root: true, _treemap-converter(cont))
-
 
 #let mathcounter = rich-counter(
   identifier: "mathblocks",
-  inherited_levels: 1
+  inherited_levels: 0,
 )
 
-#let theorem = mathblock(
-  blocktitle: "Theorem",
-  counter: mathcounter,
+#let _make-theorem-block(blocktitle, italic-body: false, italic-label: false) = {
+  let base = mathblock(
+    blocktitle: blocktitle,
+    counter: mathcounter,
+    numbering: "1",
+    bodyfmt: if italic-body { emph } else { body => body },
+    above: 1em,
+    below: 1em,
+  )
+  (title: none, ..args, body) => {
+    let label-fn = if italic-label {
+      if title != none {
+        n => [_#blocktitle #n (#title)._]
+      } else {
+        n => [_#blocktitle #n._]
+      }
+    } else {
+      if title != none {
+        n => [*#blocktitle #n (#title).*]
+      } else {
+        n => [*#blocktitle #n.*]
+      }
+    }
+    base(prefix: label-fn, ..args, body)
+  }
+}
+
+#let theorem = _make-theorem-block("Theorem", italic-body: true)
+#let lemma = _make-theorem-block("Lemma", italic-body: true)
+#let proposition = _make-theorem-block("Proposition", italic-body: true)
+#let corollary = _make-theorem-block("Corollary", italic-body: true)
+#let definition = _make-theorem-block("Definition")
+#let remark = _make-theorem-block("Remark", italic-label: true)
+
+#let proof = proofblock(
+  prefix: [_Proof._],
+  prefix_with_of: of => [_Proof of #of._],
+  suffix: [#h(0.5em)#h(1fr) $qed$],
+  above: 1em,
+  below: 1em,
 )
-
-#let lemma = mathblock(
-  blocktitle: "Lemma",
-  counter: mathcounter,
-)
-
-#let remark = mathblock(
-  blocktitle: "Remark",
-  prefix: [_Remark._],
-  inset: 5pt,
-  fill: lime,
-  radius: 5pt,
-)
-
-#let proof = proofblock()
-
 
 #let eq(content) = math.equation(
   block: true,

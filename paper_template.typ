@@ -371,6 +371,8 @@
     inline-abstract-gap: _option(layout, "inline-abstract-gap", rhythm.inline-abstract-gap),
     line-spacing: line-spacing,
     single-leading: single-leading,
+    table-style: _option(layout, "table-style", "booktabs"),
+    bibliography-pagebreak: _option(layout, "bibliography-pagebreak", auto),
     body-line-leading: body-line-leading,
     body-paragraph-spacing: body-paragraph-spacing,
     body-text-spacing: _option(layout, "body-text-spacing", flat.body-text-spacing),
@@ -495,6 +497,21 @@
     frontmatter
   }
 }
+
+#let _is-hline(c) = c.func() == table.hline
+#let _is-header(c) = c.func() == table.header
+
+#let table-note(body) = block(
+  width: 100%,
+  above: 0.5em,
+  below: 0pt,
+  breakable: false,
+)[
+  #set align(left)
+  #set text(size: 0.85em)
+  #set par(leading: 0.64em, spacing: 0.45em, first-line-indent: 0em, justify: false)
+  #body
+]
 
 #let paper(
   font: default-paper-font,
@@ -687,22 +704,108 @@
     }
   }
 
+  // Figures and captions (S7): scoped by kind so great-theorems figures stay untouched.
+  set figure(gap: 0.65 * B)
+  set figure.caption(separator: ":")
+  show figure.where(kind: table): set block(above: 1.5 * B, below: 1.5 * B)
+  show figure.where(kind: image): set block(above: 1.5 * B, below: 1.5 * B)
+  show figure.where(kind: raw): set block(above: 1.5 * B, below: 1.5 * B)
+  show figure.where(kind: table): set figure.caption(position: top)
+  show figure.where(kind: image): set figure.caption(position: bottom)
+  show figure.caption: set text(size: 0.92 * B, fill: cfg.text)
   show figure.caption: set par(
     leading: cfg.single-leading,
     spacing: cfg.single-leading,
     first-line-indent: 0em,
   )
+  show figure.caption: it => context {
+    if it.numbering != none {
+      [*#it.supplement #it.counter.display(it.numbering)#it.separator* #it.body]
+    } else {
+      it.body
+    }
+  }
+
+  // Tables (S7): booktabs by default; plain grid via layout.table-style or set table(stroke: ...).
+  set table(
+    stroke: if cfg.table-style == "plain" { 0.5pt + cfg.rule } else { none },
+    inset: (x: 0.6em, y: 0.4em),
+  )
+  show table: set text(size: 0.92 * B)
   show table: set par(
     leading: cfg.single-leading,
     spacing: cfg.single-leading,
     first-line-indent: 0em,
   )
-  // std.bibliography avoids shadowing by the flat `bibliography` parameter.
+  show table: it => {
+    if cfg.table-style == "plain" or it.stroke != none or it.children.len() == 0 {
+      it
+    } else {
+      let children = it.children
+      let has-top = _is-hline(children.first()) or children.any(c => _is-hline(c) and c.at("y", default: none) == 0)
+      let has-bottom = _is-hline(children.last())
+      // Base case: stop recursion once top and bottom rules are present.
+      if has-top and has-bottom {
+        it
+      } else {
+        let header-idx = children.position(_is-header)
+        let has-mid = if header-idx != none {
+          let hdr = children.at(header-idx)
+          let hdr-ends-hline = hdr.children.len() > 0 and _is-hline(hdr.children.last())
+          let next-is-hline = header-idx + 1 < children.len() and _is-hline(children.at(header-idx + 1))
+          hdr-ends-hline or next-is-hline or children.any(c => _is-hline(c) and c.at("y", default: none) == 1)
+        } else {
+          children.any(c => _is-hline(c) and c.at("y", default: none) == 1)
+        }
+
+        let new-children = ()
+        if not has-top {
+          new-children.push(table.hline(y: 0, stroke: 0.8pt + cfg.text))
+        }
+        if header-idx != none {
+          for (i, c) in children.enumerate() {
+            new-children.push(c)
+            if i == header-idx and not has-mid {
+              new-children.push(table.hline(stroke: 0.5pt + cfg.text))
+            }
+          }
+        } else {
+          let cols = if type(it.columns) == int {
+            it.columns
+          } else if type(it.columns) == array {
+            it.columns.len()
+          } else {
+            1
+          }
+          let cell-count = children.filter(c => not _is-hline(c) and c.func() != table.vline).len()
+          if not has-mid and cell-count > cols {
+            new-children.push(table.hline(y: 1, stroke: 0.5pt + cfg.text))
+          }
+          for c in children {
+            new-children.push(c)
+          }
+        }
+        if not has-bottom {
+          new-children.push(table.hline(stroke: 0.8pt + cfg.text))
+        }
+
+        let fields = it.fields()
+        let _ = fields.remove("children")
+        table(..fields, ..new-children)
+      }
+    }
+  }
+
+  // Bibliography defaults (S8): std.bibliography avoids shadowing by the flat parameter.
+  set std.bibliography(style: "chicago-author-date", title: "References")
+  show std.bibliography: set text(size: 0.95 * B)
   show std.bibliography: set par(
     leading: cfg.single-leading,
-    spacing: cfg.single-leading,
+    spacing: 1.2 * B,
     first-line-indent: 0em,
   )
+  show std.bibliography: set block(spacing: 1.2 * B)
+  show std.bibliography: set grid(row-gutter: 1.2 * B)
 
   set par(
     leading: cfg.body-line-leading,
@@ -714,7 +817,14 @@
   doc
 
   if cfg.bibliography != none {
-    pagebreak(weak: true)
+    let do-pagebreak = if cfg.bibliography-pagebreak == auto {
+      cfg.maketitle == true
+    } else {
+      cfg.bibliography-pagebreak == true
+    }
+    if do-pagebreak {
+      pagebreak(weak: true)
+    }
     cfg.bibliography
   }
 }

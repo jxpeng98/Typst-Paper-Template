@@ -1,4 +1,4 @@
-#import "../paper_template.typ": paper
+#import "../paper_template.typ": paper, table-note
 
 #show: paper.with(
   meta: (
@@ -123,16 +123,19 @@ is evaluated on identical synthetic weather and demand draws to remove Monte
 Carlo sampling noise from cross-policy differences.]
 
 #figure(
-  table(
+  kind: table,
+  caption: [Stylized corridor performance across ninety simulated operating days.],
+)[
+  #table(
     columns: 4,
     align: (left, right, right, right),
     table.header([*Policy*], [*Median Dwell (min)*], [*On-Time Share*], [*Weekly Throughput*]),
     [Arrival order], [64], [78.2%], [100.0],
     [Fixed peak pricing], [49], [86.4%], [99.1],
     [Adaptive slot reserve], [43], [91.8%], [99.7],
-  ),
-  caption: [Stylized corridor performance across ninety simulated operating days.],
-) <tab-summary>
+  )
+  #table-note[Notes: Fictional simulation across 90 operating days under identical demand and weather traces. Throughput is indexed to arrival-order baseline = 100.]
+] <tab-summary>
 
 The spatial footprint of the simulated corridor is illustrated schematically in
 @fig-corridor. Congestion relief is largest at the central transfer hub, where

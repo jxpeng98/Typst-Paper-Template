@@ -101,17 +101,13 @@ days. Arrivals follow the same demand trace under each policy. We vary only the
 scheduling rule and summarize one hundred replications.
 
 #align(center)[
-  #tablex(
+  #table(
     columns: 4,
-    align: center + horizon,
-    auto-vlines: false,
-    hlinex(y: 0),
-    [*Policy*], [*Median wait*], [*Setup share*], [*Utilization*],
-    hlinex(y: 1),
+    align: (left, right, right, right),
+    table.header([*Policy*], [*Median wait*], [*Setup share*], [*Utilization*]),
     [Arrival order], [46 min], [18%], [71%],
     [Queue-aware batch], [51 min], [11%], [77%],
     [Long batch], [73 min], [8%], [79%],
-    hlinex(),
   )
 ]
 

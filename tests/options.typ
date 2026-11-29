@@ -12,6 +12,15 @@
   none
 }
 #let opt-rich-meta = sys.inputs.at("rich-meta", default: "false") == "true"
+#let opt-table-style = sys.inputs.at("table-style", default: "booktabs")
+#let opt-bib-break-raw = sys.inputs.at("bibliography-pagebreak", default: "auto")
+#let opt-bib-break = if opt-bib-break-raw == "true" {
+  true
+} else if opt-bib-break-raw == "false" {
+  false
+} else {
+  auto
+}
 
 #let theme-opts = if opt-fontsize != none {
   (body-size: opt-fontsize)
@@ -63,6 +72,8 @@
     preset: opt-preset,
     line-spacing: opt-line-spacing,
     paper: opt-paper,
+    table-style: opt-table-style,
+    bibliography-pagebreak: opt-bib-break,
   ),
 )
 

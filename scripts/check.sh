@@ -116,6 +116,9 @@ OPTIONS_VARIANTS=(
   "options-draft|draft-note=true"
   "options-inline-draft|maketitle=false draft-note=true"
   "options-richmeta|rich-meta=true"
+  "options-plain-table|table-style=plain"
+  "options-bib-inline|bibliography-pagebreak=false"
+  "options-inline-bib-break|maketitle=false bibliography-pagebreak=true"
 )
 
 PASS_COUNT=0
