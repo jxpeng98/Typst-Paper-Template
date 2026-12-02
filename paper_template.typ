@@ -273,7 +273,7 @@
         par(justify: true)[#abstract]
       }
       #if abstract != none and (keywords != none or JEL != none) {
-        v(section-gap, weak: true)
+        v(leading + section-gap, weak: true)
       }
       #if keywords != none {
         par(justify: true)[
@@ -281,7 +281,7 @@
         ]
       }
       #if keywords != none and JEL != none {
-        v(0.5 * section-gap, weak: true)
+        v(leading, weak: true)
       }
       #if JEL != none {
         par(justify: true)[
@@ -549,7 +549,7 @@
   doc
 }
 
-#let table-note(body) = block(
+#let table-note(body) = [#block(
   width: 100%,
   above: 0.5em,
   below: 0pt,
@@ -559,7 +559,7 @@
   #set text(size: 0.85em)
   #set par(leading: 0.64em, spacing: 0.45em, first-line-indent: 0em, justify: false)
   #body
-]
+]<_ssrn-table-note>]
 
 #let paper(
   font: default-paper-font,
@@ -788,6 +788,38 @@
   show figure.where(kind: image): set block(above: 1.5 * B, below: 1.5 * B)
   show figure.where(kind: raw): set block(above: 1.5 * B, below: 1.5 * B)
   show figure.where(kind: table): set figure.caption(position: top)
+  show figure.where(kind: table): fig => {
+    // Read the rendered edges so local styles, offsets and fractional columns
+    // are resolved in the table's own container.
+    let marker(role) = ("ssrn-scribe.table-note", fig.location(), role)
+    show table: t => context {
+      if query(metadata.where(value: marker("note"))).len() == 0 {
+        return t
+      }
+      block({
+        place(top + left, metadata(marker(left)))
+        place(top + right, metadata(marker(right)))
+        t
+      })
+    }
+    show <_ssrn-table-note>: note => context {
+      metadata(marker("note"))
+      let edges(side) = query(metadata.where(value: marker(side)))
+        .map(it => it.location().position().x)
+      let pairs = edges(left).zip(edges(right))
+      if pairs.len() == 0 {
+        note
+      } else {
+        let (start, end) = pairs.sorted(key: pair => pair.last() - pair.first()).last()
+        v(note.above, weak: true)
+        align(left, std.layout(size => {
+          let origin = here().position().x
+          pad(left: start - origin, right: origin + size.width - end, note)
+        }))
+      }
+    }
+    fig
+  }
   show figure.where(kind: image): set figure.caption(position: bottom)
   show figure.caption: set text(size: 0.92 * B, fill: cfg.text)
   show figure.caption: set par(

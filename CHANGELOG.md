@@ -2,6 +2,10 @@
 
 ## [0.11.0] - 2026-11-29
 
+- Add the front-matter gap to the normal line pitch after the abstract and
+  place JEL codes one line below the keywords.
+- Align table notes with the widest table in the figure, wrap them to its
+  width, and bring the first note closer to the bottom rule.
 - Refine default working-paper typography to 12pt Times (`B = 12pt`), `1.5em`
   first-line paragraph indentation with no inter-paragraph gap, `1.3B`
   single-spaced baseline distance, English hyphenation, non-dotted headings

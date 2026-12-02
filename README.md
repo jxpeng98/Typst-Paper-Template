@@ -342,6 +342,8 @@ page.
 
 ### Add table notes or restore plain grid tables
 
+A note starts at the table’s left edge and wraps to its width.
+
 ```typst
 #import "@preview/ssrn-scribe:0.11.0": paper, table-note
 
