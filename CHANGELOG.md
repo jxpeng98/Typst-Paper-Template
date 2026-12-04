@@ -20,11 +20,16 @@
   collapsible top padding (~1/5 down the text area), centred abstract block,
   `B`-scaled label/date sizes, `meta.draft-note`, and plain-text PDF metadata
   (`title`, `author`, `keywords`) safe for rich content.
+- Balance wrapped title and subtitle lines, and count `cover-subtitle-gap` /
+  `inline-subtitle-gap` from the title's descenders rather than its baseline.
 - Add classic figure/table styling: `1.5B` vertical float spacing, top table
   captions and bottom figure captions with bold labels, default 3-rule booktabs
   tables with `table.hline` deduplication, one-line plain-grid opt-out
   (`layout.table-style: "plain"` or `set table(stroke: ...)`), and exported
   `table-note`.
+- Indent list and enum markers so item text lines up with the paragraph
+  indent, and space block quotes `0.25B` beyond the paragraph spacing instead
+  of Typst's `2.4em` / `1.8em`.
 - Set bibliography defaults (`chicago-author-date`, `"References"`, `0.95B`
   single-spaced with `0.6B` spacing between entries) via set rules, add
   `layout.bibliography-pagebreak`, and place `meta.bibliography` once before
@@ -38,6 +43,8 @@
   remove the lime remark fill, add shared-counter `proposition`, `corollary`,
   and `definition` blocks alongside `theorem`, `lemma`, `remark`, and `proof`
   (`∎`) with `1B` vertical spacing.
+- Fix the sample working-paper number in `template/refs.bib` so it renders as
+  "Working Paper No. 14" instead of a range.
 - Update the starter (`template/main.typ` + `template/refs.bib`), examples,
   README recipes, screenshots, thumbnail, and add `scripts/check.sh`
   verification harness; pin `compiler = "0.15.0"` in `typst.toml`.

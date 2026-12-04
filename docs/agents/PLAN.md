@@ -6,6 +6,8 @@ Make ssrn-scribe produce a polished, classic working paper by default (title pag
 
 Work happens on the local branch `optimize/2026-11` (base `main` @ 2b96378). Typst 0.15.1 is the reference compiler. Agents never push, tag or publish.
 
+Round 2 (2026-12-02): a style review found two spacing defects. §S15 fixes the keyword and JEL spacing under the abstract and the placement of table notes (findings F13–F14, task ssrn-t6-frontmatter-notes), and the result folds into the unreleased 0.11.0.
+
 ## Audit findings
 
 | ID | Finding | Where (base commit) |
@@ -22,6 +24,8 @@ Work happens on the local branch `optimize/2026-11` (base `main` @ 2b96378). Typ
 | F10 | Missing: line-spacing modes, line numbers, appendix numbering, running head, draft note, paper size | — |
 | F11 | Duplicated rules (equation numbering twice, footnote separator twice, `set par` twice), a no-op `columns(1, doc)`, 31 positional arguments threaded into `resolve-paper-config`; the starter uses the legacy alias `density: "balanced"` | paper_template.typ:516/554, 533/546, 589/598, 596 |
 | F12 | Hard-coded 11pt for the "Abstract" label and the "This Version" line | paper_template.typ:193, 409 |
+| F13 | The keyword lines are not set off from the abstract. At B = 12pt the last abstract line → "Keywords:" baseline distance is 16.3pt against a 14.8pt abstract line pitch, and "Keywords:" → "JEL Classification:" is 11.5pt, tighter than the abstract's own lines. A weak `v` replaces the adjacent paragraph spacing even when it is smaller | `render-frontmatter` 275-285 (aff4b4f) |
+| F14 | Table notes look detached. Under a centred table narrower than the text, the note starts at the text margin, and it sits about 17pt below the bottom rule (caption to table is about 5pt) because the table's block spacing overrides the note's `above: 0.5em` | `table-note` 552-562, table figure rules 787-792 (aff4b4f) |
 
 ## Decisions
 
@@ -34,6 +38,8 @@ Work happens on the local branch `optimize/2026-11` (base `main` @ 2b96378). Typ
 - D7 The public names exported from paper_template.typ are `paper`, `appendix` and `table-note`.
 - D8 `update.py` may be run but not edited. Do not touch `release.sh`, `publishUpdate.sh`, `localUpdate.*` or the gitignored repo-root `bib.bib`.
 - D9 All sample content stays fictional.
+- D10 Round 2 folds into the unreleased 0.11.0 (no tag exists). Do not change the version; amend the 0.11.0 CHANGELOG entry.
+- D11 Round 2 changes no public API. `table-note(body)` keeps its signature, the exports stay `paper`, `appendix` and `table-note`, and no option or preset key is added. `frontmatter-gap` keeps its preset values but now adds to the line pitch instead of replacing the paragraph spacing.
 
 ## Design specification
 
@@ -242,6 +248,49 @@ The root and template copies stay identical.
 **CI**
 - In `.github/workflows/release.yml`, the "Validate version and examples" step keeps the version check and replaces the individual compile lines with `bash scripts/check.sh --ci`.
 
+### S15 Keywords, JEL and table notes (F13–F14, round 2)
+
+**Keywords and JEL**
+- `frontmatter-gap` becomes extra space on top of the normal line pitch. The baseline distance from the last abstract line to "Keywords:" (or to "JEL Classification:" when there are no keywords) equals the abstract line pitch plus `frontmatter-gap`, ±1pt. The preset values stay: compact 0.55B, default 0.7B, relaxed 0.85B.
+- From "Keywords:" to "JEL Classification:" the baseline distance equals the abstract line pitch, ±0.5pt, so the two lines read like consecutive abstract lines.
+- The "Abstract" label, the abstract text and the rest of the cover and inline layouts stay unchanged.
+- Reference values at B = 12pt with the default preset, measured at 150 ppi:
+
+| Distance | Now | Target |
+| --- | --- | --- |
+| abstract line pitch | ≈14.8pt | unchanged |
+| last abstract line → "Keywords:" | ≈16.3pt | ≈23.2pt |
+| "Keywords:" → "JEL Classification:" | ≈11.5pt | ≈14.8pt |
+
+**Table notes**
+- Inside a `figure(kind: table)`, `table-note` text starts at the table's left edge and wraps at its right edge. With several tables in one figure, use the widest. When no table can be identified, keep today's full-width behaviour.
+- The visible gap from the bottom rule to the top of the first note line is about 0.5em of the note text (≈5pt at B = 12pt), ±1pt, close to the caption-to-table gap. Today it is about 17pt.
+- These stay unchanged:
+  - full-width tables
+  - caption position and spacing, and the 1.5B figure spacing
+  - booktabs rules
+  - the note's 0.85B size, leading and left alignment
+  - the 0.5em gap between consecutive notes
+  - the `table-note(body)` call
+
+**Tests**
+- Add an assertion fixture under tests/. The harness compiles every tests/*.typ. It covers:
+  - the front-matter pitches in all three presets
+  - a narrow table with a two-line note
+  - a full-width table with a note
+  - a figure with two notes
+  - a table figure without a note
+- Use metadata markers in fixture content where Typst exposes positions. Measure the rest on the renders and record the numbers.
+
+**Documentation**
+- README, "Add table notes or restore plain grid tables": one sentence saying that a note takes the table's width and starts at its left edge.
+- CHANGELOG: add the keyword/JEL spacing and the table-note placement to the 0.11.0 entry.
+- Regenerate, from the same sources and sizes as §S13:
+  - screenshots/paper-title.png (example page 1), paper-body.png (example page 2) and paper-brief.png (example-brief page 1), at 1191×1684 and 144 ppi
+  - thumbnail.png at 1296×1833, from example page 1
+  - the tracked example.pdf and example-brief.pdf
+- extra.pdf is out of scope.
+
 ## Tasks
 
 | ID | Owner | Strategy | Status |
@@ -252,6 +301,7 @@ The root and template copies stay identical.
 | ssrn-t3-floats | antigravity | single | accepted |
 | ssrn-t4-manuscript | antigravity | single | accepted |
 | ssrn-t5-release-docs | antigravity | single | accepted |
+| ssrn-t6-frontmatter-notes | antigravity | single | accepted |
 
 Spec coverage:
 
@@ -263,6 +313,7 @@ Spec coverage:
 | t3 | S7, S8 (except placing references before the appendix), S12 |
 | t4 | S9, the S8 rule for references before the appendix, line numbers and running head from S10 |
 | t5 | S13 |
+| t6 | S15: code, tests and documentation (round 2, render baseline aff4b4f) |
 
 Tasks run in order. Each one starts from the previous task's commit.
 
@@ -277,6 +328,7 @@ Tasks run in order. Each one starts from the previous task's commit.
   - no duplicated rules, dead code or commented-out code
   - no new dependencies
 - A6 Each task makes one commit on `optimize/2026-11`, with the trailers `Agent: antigravity` and `Task: <id>`.
+- A7 Round 2 (ssrn-t6-frontmatter-notes): A2 compares against aff4b4f instead of `main`. The measured pitches, note positions and gaps match §S15 in the default, compact and relaxed presets.
 
 ## Handoff log
 
@@ -331,3 +383,8 @@ Tested on macOS with Typst 0.15.1. All six Antigravity commits above are on the 
 - D8 freezes update.py. Its import matcher accepts a line importing only paper. A trial 0.11.1 bump in a disposable copy left the old multi-symbol import behind. At a future bump, reconcile the starter to a single import of paper, appendix and table-note from the new version. The accepted 0.11.0 starter has exactly one such import. The protected release scripts were unchanged.
 - Antigravity’s Qiongli plugin was re-enabled after the runs. A separate `agy plugin list --json` read returned `enabled: true`. This verifies the restored setting. The upstream tool-schema incompatibility was not changed.
 - The workflow’s validation commands were exercised locally, including with system fonts disabled. No hosted release run, tag or publication was performed.
+
+### Round 2 (2026-12-02)
+
+- Accepted `ssrn-t6-frontmatter-notes` on 2026-12-02. Codex completed the [brief](briefs/ssrn-t6-frontmatter-notes.md) locally. Strict and CI checks each passed all 31 targets. All 30 targets from `aff4b4f` kept their page counts. The visible gap from the bottom table rule to the first note measured 5.5pt in all three presets. See the [acceptance record](records/ssrn-t6-frontmatter-notes-antigravity.md) for abstract, keyword and JEL baseline measurements and table-note alignment checks.
+- Accepted commit: c01c533bf921c9661c010384c42fd8c2b476e2b7

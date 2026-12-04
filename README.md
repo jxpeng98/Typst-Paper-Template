@@ -169,6 +169,7 @@ and social-science papers distributed through SSRN.
 | --- | --- |
 | Body font | `Times New Roman`, 12pt (`B`); `Libertinus Serif` fallback |
 | Heading font | Follows body font; H1 `1.2B` bold, H2 `1.05B` bold, H3 `1B` italic |
+| Title block | Centred title (`1.6B` bold; `1.45B` inline) and subtitle (`1.15B`); wrapped lines are balanced, and the subtitle gap counts from the title's descenders |
 | Math font | `STIX Two Math`; `New Computer Modern Math` fallback |
 | Equation numbering | `(1)` right-aligned; `@eq` references render `(1)` as links |
 | Main text and headings | `#111111` |
@@ -178,6 +179,7 @@ and social-science papers distributed through SSRN.
 | Paper and margins | A4 with 2.54cm margins on all sides |
 | Line spacing | `"single"` (~`1.3B` baseline distance); `"onehalf"` (~`1.5B`) and `"double"` (~`2.0B`) available |
 | Paragraphs | `1.5em` first-line indent (none after headings/blocks), no extra gap, justified, English hyphenation |
+| Lists and quotes | List and enum text lines up with the `1.5em` paragraph indent; block quotes add `0.25B` to the paragraph spacing above and below |
 | Footnotes | 30% `0.5pt` rule, `0.83B` single-spaced entries, `0.5em` gap |
 | Tables and figures | Booktabs rules (`0.8pt` top/bottom, `0.5pt` under header, no vertical rules), table captions on top, figure captions below, `0.92B` bold labels, `1.5B` vertical spacing |
 | Bibliography | `chicago-author-date`, `"References"`, `0.95B` single-spaced with `0.6B` spacing between entries |

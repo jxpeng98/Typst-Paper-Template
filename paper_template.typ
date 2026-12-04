@@ -57,6 +57,21 @@
 
 #let _clean-text(it) = _plain-text(it).split().join(" ")
 
+// Narrowest width that keeps the wrapped line count, so display lines come out
+// even; the longest word bounds the search so nothing overflows.
+#let _balanced(plain, body) = layout(size => {
+  if measure(body).width <= size.width { return body }
+  let height-at(width) = measure(block(width: width, body)).height
+  let target = height-at(size.width)
+  let longest = plain.split().map(word => measure(word).width).fold(0pt, calc.max)
+  let (lo, hi) = (calc.min(longest, size.width), size.width)
+  for _ in range(16) {
+    let mid = (lo + hi) / 2
+    if height-at(mid) > target { lo = mid } else { hi = mid }
+  }
+  block(width: hi, body)
+})
+
 #let _extract-keywords(kw) = {
   if kw == none {
     ()
@@ -424,12 +439,22 @@
         weight: "bold",
         hyphenate: false,
       )
-      #cfg.title#if cfg.acknowledgments != none { footnote(cfg.acknowledgments) }
+      #_balanced(_clean-text(cfg.title))[#cfg.title#if cfg.acknowledgments != none { footnote(cfg.acknowledgments) }]
     ])
   }
 
   if cfg.subtitle != none {
-    v(subtitle-gap, weak: true)
+    // Count the gap from the title's descenders rather than its baseline.
+    context v(
+      subtitle-gap + measure(text(
+        title-size,
+        font: cfg.heading-font,
+        weight: "bold",
+        top-edge: "baseline",
+        bottom-edge: "descender",
+      )[x]).height,
+      weak: true,
+    )
     align(center, block(width: 85%)[
       #set par(leading: 0.55em, linebreaks: "optimized", justify: false)
       #set text(
@@ -439,7 +464,7 @@
         weight: "regular",
         hyphenate: false,
       )
-      #cfg.subtitle
+      #_balanced(_clean-text(cfg.subtitle), cfg.subtitle)
     ])
   }
 
@@ -923,6 +948,15 @@
       none
     },
     numbering-scope: "document",
+  )
+
+  // List text lines up with the paragraph indent; block quotes add 0.25B to the
+  // paragraph spacing instead of Typst's 2.4em / 1.8em.
+  set list(indent: 0.6em)
+  set enum(indent: 0.3em)
+  show quote.where(block: true): set block(
+    above: cfg.body-paragraph-spacing + 0.25 * B,
+    below: cfg.body-paragraph-spacing + 0.25 * B,
   )
 
   set par(
