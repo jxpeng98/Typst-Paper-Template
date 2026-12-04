@@ -122,6 +122,12 @@ OPTIONS_VARIANTS=(
   "options-linenumbers|line-numbers=true"
   "options-shorttitle|short-title=true"
   "options-inline-manuscript|maketitle=false line-numbers=true short-title=true"
+  "options-noindent|first-line-indent=0em"
+  "options-heading-none|heading-numbering=none"
+  "options-heading-roman|heading-numbering=I.A"
+  "options-custom-header|maketitle=false header=custom body-start-gap=0pt bibliography-pagebreak=true post-page=true"
+  "options-header-none|short-title=true header=none"
+  "options-region-narrow|lang=en region=GB narrow-table=true"
 )
 
 PASS_COUNT=0
